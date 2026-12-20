@@ -104,7 +104,7 @@ async function initNotif(){
   const n=p.new;S.notifs.unshift(n);S.unread++;toast(n.title,n.body);
   if("Notification" in window&&Notification.permission==="granted")try{new Notification(n.title,{body:n.body})}catch(e){}
   if(S.view==="app"&&S.tab==="orders"&&!S.sheet)await loadOrders();
-  draw();
+  if(!S.sheet||S.sheet.t==="n"||S.sheet.t==="d")draw();
  }).subscribe();
 }
 function toast(t,b){const e=$("toast");e.innerHTML="<b>"+esc(t)+"</b><div class='mt'>"+esc(b||"")+"</div>";e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",5000)}
@@ -128,7 +128,7 @@ function vOrders(){
 function vStore(){
  if(!S.prof.store_name)return `<div class="hd"><b>Buka toko</b></div><div class="card" style="margin-top:14px"><p>Beri nama toko atau usaha Anda untuk mulai berjualan.</p><input class="f" id="sn" placeholder="Contoh: Dapur Bu Sari"><button class="btn" data-a="mkstore">Buka toko</button></div>`;
  return `<div class="hd"><b>${esc(S.prof.store_name)}</b></div><h2>Tambah produk atau jasa</h2><div class="card"><input class="f" id="np" placeholder="Nama"><input class="f" id="nh" type="number" inputmode="numeric" placeholder="Harga (Rp)"><input class="f" id="nu" placeholder="Satuan (porsi, kg, sesi)"><select class="f" id="nk"><option value="produk">Produk</option><option value="jasa">Jasa</option></select><select class="f" id="nc"><option>Makanan</option><option>Minuman</option><option>Camilan</option><option>Kebutuhan</option></select><textarea class="f" id="nd" rows="2" placeholder="Deskripsi"></textarea><input class="f" id="nf" type="file" accept="image/*"><button class="btn" data-a="addp">Tayangkan</button></div><h2>Dagangan saya</h2>`+
- S.mine.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><div class="mt">${rp(p.price)}/${esc(p.unit)} · ${p.active?"tayang":"disembunyikan"}</div></div><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Sembunyikan":"Tayangkan"}</button></div>`).join("");
+ S.mine.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><div class="mt">${rp(p.price)}/${esc(p.unit)} · ${p.active?"tayang":"disembunyikan"}</div></div><div style="display:flex;gap:6px"><button class="btn s" data-a="edit" data-i="${p.id}">Edit</button><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Sembunyikan":"Tayangkan"}</button></div></div>`).join("");
 }
 function vAdmin(){
  return `<div class="hd"><b>Admin</b></div><h2>Kode undangan rumah</h2>`+S.houses.map(h=>`<div class="card row"><b>${esc(h.house_no)}</b><span>${esc(h.code)}</span><span class="bd">${h.claimed_by?"terpakai":"belum"}</span></div>`).join("")+
@@ -142,6 +142,8 @@ function sheetHtml(){
  }else if(s.t==="c"){
   h+='<h2 style="margin:0 0 6px">Keranjang</h2>'+Object.keys(S.cart).map(k=>{const c=S.cart[k];return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><div><b>${esc(c.p.name)}</b><div class="mt">${rp(c.p.price)}</div></div><div class="qt"><button data-a="cq" data-i="${k}" data-d="-1">−</button><b>${c.q}</b><button data-a="cq" data-i="${k}" data-d="1">+</button></div></div>`}).join("")+
   `<div class="sg"><button class="${S.mode==="antar"?"on":""}" data-a="mode" data-m="antar">🛵 Antar</button><button class="${S.mode==="ambil"?"on":""}" data-a="mode" data-m="ambil">🏠 Ambil sendiri</button></div><div class="row"><b>Total</b><b style="font-size:18px">${rp(sub())}</b></div><p class="mt">Pembayaran langsung ke penjual (tunai atau transfer). Dari beberapa toko akan dibuat pesanan terpisah.</p><button class="btn" style="background:var(--or)" data-a="order">Pesan sekarang</button>`;
+ }else if(s.t==="e"){const p=S.mine.find(x=>x.id===s.i)||{};
+  h+=`<h2 style="margin:0 0 6px">Edit produk</h2><label class="mt">Nama</label><input class="f" id="ep" value="${esc(p.name)}"><label class="mt">Harga (Rp)</label><input class="f" id="eh" type="number" inputmode="numeric" value="${esc(p.price)}"><label class="mt">Satuan</label><input class="f" id="eu" value="${esc(p.unit)}"><label class="mt">Jenis</label><select class="f" id="ek"><option value="produk"${p.kind==="produk"?" selected":""}>Produk</option><option value="jasa"${p.kind==="jasa"?" selected":""}>Jasa</option></select><label class="mt">Kategori</label><select class="f" id="ec">${["Makanan","Minuman","Camilan","Kebutuhan"].map(c=>`<option${p.category===c?" selected":""}>${c}</option>`).join("")}</select><label class="mt">Deskripsi</label><textarea class="f" id="ed" rows="3">${esc(p.description||"")}</textarea>${p.photo?`<div class="mt">Foto saat ini:</div><img src="${esc(p.photo)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px">`:""}<label class="mt" style="display:block;margin-top:8px">Ganti foto (opsional)</label><input class="f" id="ef" type="file" accept="image/*"><button class="btn" data-a="saveedit" data-i="${p.id}">Simpan perubahan</button><button class="btn o" data-a="close">Batal</button>`;
  }else if(s.t==="n"){
   h+='<h2 style="margin:0 0 6px">Notifikasi</h2>'+(("Notification" in window&&Notification.permission==="default")?'<button class="btn o" data-a="perm">Aktifkan notifikasi di perangkat ini</button>':"")+(S.notifs.length?S.notifs.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>${esc(n.title)}</b><div class="mt">${esc(n.body||"")} · ${new Date(n.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>`).join(""):'<p class="mt">Belum ada notifikasi.</p>');
  }else if(s.t==="r"){
@@ -203,6 +205,14 @@ document.addEventListener("click",async ev=>{
   let photo=null;const f=$("nf").files[0];
   if(f){const b=await shrink(f),path=S.sess.user.id+"/"+Date.now()+".jpg";const u=await sb.storage.from("produk").upload(path,b,{contentType:"image/jpeg"});if(err(u.error))return;photo=sb.storage.from("produk").getPublicUrl(path).data.publicUrl}
   const {error}=await sb.from("products").insert({name:n,price:h,unit:v("nu")||"item",kind:$("nk").value,category:$("nc").value,description:v("nd"),photo});if(err(error))return;return tabLoad()}
+ else if(a==="edit"){S.sheet={t:"e",i:+d.i}}
+ else if(a==="saveedit"){
+  const nm=v("ep"),hg=+v("eh");if(!nm||!(hg>0))return alert("Nama dan harga harus diisi.");
+  const upd={name:nm,price:hg,unit:v("eu")||"item",kind:$("ek").value,category:$("ec").value,description:v("ed")};
+  const fl=$("ef").files[0];
+  if(fl){const bl=await shrink(fl),pt=S.sess.user.id+"/"+Date.now()+".jpg";const u=await sb.storage.from("produk").upload(pt,bl,{contentType:"image/jpeg"});if(err(u.error))return;upd.photo=sb.storage.from("produk").getPublicUrl(pt).data.publicUrl}
+  const {error}=await sb.from("products").update(upd).eq("id",+d.i);if(err(error))return;
+  S.sheet=null;await loadMine();toast("Tersimpan","Produk berhasil diperbarui.")}
  else if(a==="tgl"){const {error}=await sb.from("products").update({active:d.v!=="true"}).eq("id",+d.i);if(err(error))return;return tabLoad()}
  }catch(x){err(x)}
  draw();
