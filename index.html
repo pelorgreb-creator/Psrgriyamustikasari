@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pasar Tetangga</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1a1f24;--mu:#6b7480;--ac:#00a35c;--acs:#e0f6ec;--or:#ff6a1a;--bd:#e6e9ed}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1316;--card:#192026;--tx:#eef2f5;--mu:#98a3ae;--ac:#2ed585;--acs:#12372a;--or:#ff8a4d;--bd:#28323a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top,0) 0 150px}
+.hd{background:linear-gradient(135deg,#00a35c,#0b7d52);color:#fff;padding:16px 16px 20px;border-radius:0 0 22px 22px}
+.hd b{font-size:17px}.hd input{width:100%;margin-top:10px;border:0;border-radius:12px;padding:12px;font:inherit;color:#1a1f24}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:99px;font:inherit;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+h2{font-size:16px;margin:16px 16px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.pc{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--bd);cursor:pointer}
+.im{height:110px;display:grid;place-items:center;font-size:44px;background:var(--acs)}.im img{width:100%;height:100%;object-fit:cover}
+.pb{padding:10px}.pn{font-weight:700}.ps{font-size:12px;color:var(--mu)}.pp{font-weight:800;color:var(--ac);margin-top:4px}.pp small{font-weight:500;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 16px 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{border:0;background:var(--ac);color:#fff;padding:13px;border-radius:12px;font:inherit;font-weight:700;width:100%;cursor:pointer;margin-top:10px}
+.btn.s{width:auto;padding:7px 12px;margin:0 6px 0 0;font-size:13px}.btn.o{background:var(--acs);color:var(--ac)}
+input.f,select.f,textarea.f{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:4px 0 8px}
+.mt{color:var(--mu);font-size:12px}.bd{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--acs);color:var(--ac)}
+.bar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));padding:0 16px;z-index:5}
+.bar button{display:flex;justify-content:space-between;width:100%;max-width:488px;margin:0 auto;border:0;background:var(--or);color:#fff;padding:14px 16px;border-radius:14px;font:inherit;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);z-index:6;padding-bottom:env(safe-area-inset-bottom,0)}
+nav div{display:flex;max-width:520px;margin:0 auto}nav button{flex:1;border:0;background:none;color:var(--mu);padding:8px 2px;font:inherit;font-size:11px}
+nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--card);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px}
+.qt{display:flex;align-items:center;gap:12px}.qt button{width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:18px}
+.sg{display:flex;gap:8px;margin:12px 0}.sg button{flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600}.sg button.on{border-color:var(--ac);background:var(--acs);color:var(--ac)}
+.au{max-width:400px;margin:0 auto;padding:60px 20px}.au h1{margin:0 0 4px}
+.empty{grid-column:1/3;text-align:center;color:var(--mu);padding:30px}
+#bell button{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:8;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:18px}
+#bell i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--or);font:700 11px/18px system-ui;text-align:center;color:#fff}
+#toast{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:62px;z-index:30;background:var(--card);color:var(--tx);border:1px solid var(--ac);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.star{font-size:32px;border:0;background:none;padding:0 3px;cursor:pointer;color:#f5b301}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div><div id="bar"></div><nav id="nav"></nav><div id="sheet"></div><div id="bell"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ISI DUA BARIS INI dari Supabase > Project Settings > API */
+const SUPABASE_URL="ISI_PROJECT_URL", SUPABASE_KEY="ISI_ANON_PUBLIC_KEY";
+
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const S={view:"auth",signup:false,tab:"home",cat:"Semua",q:"",page:0,prods:[],pm:{},more:false,cart:{},mode:"antar",sheet:null,dq:1,sess:null,prof:null,mine:[],orders:[],houses:[],mod:[],notifs:[],unread:0,rev:[],myrev:{},rstar:5,rc:""};
+const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
+const err=e=>{if(e){alert(e.message||e);return true}};
+const cnt=()=>Object.values(S.cart).reduce((a,c)=>a+c.q,0), sub=()=>Object.values(S.cart).reduce((a,c)=>a+c.q*c.p.price,0);
+
+async function boot(){S.sess=(await sb.auth.getSession()).data.session;await after()}
+async function after(){
+ if(!S.sess){S.view="auth";return draw()}
+ const {data}=await sb.from("profiles").select("id,name,house,store_name,role").eq("id",S.sess.user.id).maybeSingle();
+ S.prof=data;S.view=data?"app":"claim";if(data)await initNotif();await tabLoad();
+}
+async function tabLoad(){
+ if(S.view!=="app")return draw();
+ if(S.tab==="home"||S.tab==="jasa")await load(true);
+ else if(S.tab==="orders")await loadOrders();
+ else if(S.tab==="store")await loadMine();
+ else if(S.tab==="admin")await loadAdmin();
+ draw();
+}
+async function load(reset){
+ if(reset){S.page=0;S.prods=[]}
+ let q=sb.from("products").select("*,profiles(store_name,house,rating_avg,rating_count)").eq("active",true).eq("kind",S.tab==="jasa"?"jasa":"produk").order("created_at",{ascending:false}).range(S.page*24,S.page*24+23);
+ if(S.cat!=="Semua"&&S.tab==="home")q=q.eq("category",S.cat);
+ if(S.q)q=q.ilike("name","%"+S.q+"%");
+ const {data,error}=await q;if(err(error))return;
+ data.forEach(p=>S.pm[p.id]=p);S.prods=S.prods.concat(data);S.more=data.length===24;
+}
+async function loadOrders(){
+ const {data,error}=await sb.from("orders").select("*,order_items(*),bp:profiles!orders_buyer_fkey(name,house),sp:profiles!orders_seller_fkey(store_name)").order("created_at",{ascending:false}).limit(50);
+ if(!err(error)){S.orders=data;const r=await sb.from("reviews").select("order_id").eq("buyer",S.sess.user.id);S.myrev={};(r.data||[]).forEach(x=>S.myrev[x.order_id]=true)}
+}
+async function loadMine(){
+ const {data}=await sb.from("products").select("*").eq("seller",S.sess.user.id).order("created_at",{ascending:false});S.mine=data||[];
+}
+async function loadAdmin(){
+ S.houses=(await sb.from("houses").select("code,house_no,claimed_by").order("house_no")).data||[];
+ S.mod=(await sb.from("products").select("id,name,active,profiles(store_name)").order("created_at",{ascending:false}).limit(30)).data||[];
+}
+let ch=null;
+async function initNotif(){
+ const uid=S.sess.user.id;
+ const {data}=await sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(30);
+ S.notifs=data||[];S.unread=S.notifs.filter(n=>!n.read).length;
+ if(ch)sb.removeChannel(ch);
+ ch=sb.channel("notif-"+uid).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+uid},async p=>{
+  const n=p.new;S.notifs.unshift(n);S.unread++;toast(n.title,n.body);
+  if("Notification" in window&&Notification.permission==="granted")try{new Notification(n.title,{body:n.body})}catch(e){}
+  if(S.view==="app"&&S.tab==="orders"&&!S.sheet)await loadOrders();
+  draw();
+ }).subscribe();
+}
+function toast(t,b){const e=$("toast");e.innerHTML="<b>"+esc(t)+"</b><div class='mt'>"+esc(b||"")+"</div>";e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",5000)}
+function revHtml(f){return `<div style="margin:6px 0 10px"><b>${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" ulasan)":"Belum ada ulasan"}</b>`+S.rev.map(r=>`<div style="padding:6px 0;border-top:1px solid var(--bd)"><span style="color:#f5b301">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span> <span class="mt">${esc(r.bp&&r.bp.name)}</span>${r.comment?`<div>${esc(r.comment)}</div>`:""}</div>`).join("")+"</div>"}
+function card(p){const s=p.profiles||{};return `<div class="pc" data-a="open" data-i="${p.id}"><div class="im">${p.photo?`<img src="${esc(p.photo)}" alt="">`:(p.kind==="jasa"?"🔧":"🛍️")}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="ps">${esc(s.store_name)} · ${esc(s.house)}${s.rating_count?" · ⭐ "+s.rating_avg:""}</div><div class="pp">${rp(p.price)}<small>/${esc(p.unit)}</small></div></div></div>`}
+function vAuth(){return `<div class="au"><h1>Pasar Tetangga</h1><p class="mt">Marketplace UMKM warga perumahan</p><input class="f" id="em" type="email" placeholder="Email"><input class="f" id="pw" type="password" placeholder="Kata sandi (min. 6 karakter)"><button class="btn" data-a="${S.signup?"signup":"login"}">${S.signup?"Daftar":"Masuk"}</button><p class="mt" style="text-align:center"><a href="#" data-a="sw" style="color:var(--ac)">${S.signup?"Sudah punya akun? Masuk":"Belum punya akun? Daftar"}</a></p></div>`}
+function vClaim(){return `<div class="au"><h1>Satu langkah lagi</h1><p class="mt">Masukkan kode undangan rumah dari pengurus.</p><input class="f" id="nm" placeholder="Nama lengkap"><input class="f" id="wa" type="tel" placeholder="Nomor WhatsApp (08xx)"><input class="f" id="kd" placeholder="Kode undangan" style="text-transform:uppercase"><button class="btn" data-a="claim">Verifikasi rumah</button><p class="mt" style="text-align:center"><a href="#" data-a="out" style="color:var(--ac)">Keluar</a></p></div>`}
+function vHome(){
+ const j=S.tab==="jasa";
+ return `<div class="hd"><b>${j?"Jasa Warga":"Pasar Tetangga"}</b><div style="font-size:12px;opacity:.9">Halo ${esc(S.prof.name)} · ${esc(S.prof.house)}</div><input id="q" value="${esc(S.q)}" placeholder="Cari ${j?"jasa":"produk"} lalu tekan Enter"></div>`+
+ (j?"":`<div class="chips">${["Semua","Makanan","Minuman","Camilan","Kebutuhan"].map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-c="${c}">${c}</button>`).join("")}</div>`)+
+ `<h2>${j?"Layanan tetangga":"Terbaru di sekitar Anda"}</h2><div class="grid">${S.prods.length?S.prods.map(card).join(""):'<div class="empty">Belum ada yang tayang.</div>'}</div>`+(S.more?'<div style="padding:16px"><button class="btn o" data-a="more">Muat lagi</button></div>':"");
+}
+const NX={baru:"diproses",diproses:"selesai"};
+function vOrders(){
+ const me=S.sess.user.id;
+ return `<div class="hd"><b>Pesanan</b></div><div style="height:12px"></div>`+(S.orders.length?S.orders.map(o=>{
+  const jual=o.seller===me;
+  return `<div class="card"><div class="row"><b>#${o.id} · ${jual?esc(o.bp&&o.bp.name)+" ("+esc(o.bp&&o.bp.house)+")":esc(o.sp&&o.sp.store_name)}</b><span class="bd">${o.status}</span></div><div class="mt" style="margin:4px 0 8px">${o.order_items.map(i=>i.qty+"x "+esc(i.name)).join(", ")} · ${rp(o.total)} · ${o.mode}</div><button class="btn s o" data-a="wa" data-i="${o.id}">Chat WhatsApp</button>${!jual&&o.status==="selesai"?(S.myrev[o.id]?'<span class="bd">Sudah diulas</span>':`<button class="btn s" data-a="rate" data-i="${o.id}" data-s="${o.seller}">Beri ulasan</button>`):""}${jual&&NX[o.status]?`<button class="btn s" data-a="adv" data-i="${o.id}" data-s="${NX[o.status]}">Tandai ${NX[o.status]}</button>`:""}<div class="mt" style="margin-top:6px">${jual?"Pesanan masuk":"Pesanan Anda"}</div></div>`}).join(""):'<div class="empty" style="padding:30px">Belum ada pesanan.</div>');
+}
+function vStore(){
+ if(!S.prof.store_name)return `<div class="hd"><b>Buka toko</b></div><div class="card" style="margin-top:14px"><p>Beri nama toko atau usaha Anda untuk mulai berjualan.</p><input class="f" id="sn" placeholder="Contoh: Dapur Bu Sari"><button class="btn" data-a="mkstore">Buka toko</button></div>`;
+ return `<div class="hd"><b>${esc(S.prof.store_name)}</b></div><h2>Tambah produk atau jasa</h2><div class="card"><input class="f" id="np" placeholder="Nama"><input class="f" id="nh" type="number" inputmode="numeric" placeholder="Harga (Rp)"><input class="f" id="nu" placeholder="Satuan (porsi, kg, sesi)"><select class="f" id="nk"><option value="produk">Produk</option><option value="jasa">Jasa</option></select><select class="f" id="nc"><option>Makanan</option><option>Minuman</option><option>Camilan</option><option>Kebutuhan</option></select><textarea class="f" id="nd" rows="2" placeholder="Deskripsi"></textarea><input class="f" id="nf" type="file" accept="image/*"><button class="btn" data-a="addp">Tayangkan</button></div><h2>Dagangan saya</h2>`+
+ S.mine.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><div class="mt">${rp(p.price)}/${esc(p.unit)} · ${p.active?"tayang":"disembunyikan"}</div></div><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Sembunyikan":"Tayangkan"}</button></div>`).join("");
+}
+function vAdmin(){
+ return `<div class="hd"><b>Admin</b></div><h2>Kode undangan rumah</h2>`+S.houses.map(h=>`<div class="card row"><b>${esc(h.house_no)}</b><span>${esc(h.code)}</span><span class="bd">${h.claimed_by?"terpakai":"belum"}</span></div>`).join("")+
+ `<h2>Moderasi produk terbaru</h2>`+S.mod.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><div class="mt">${esc(p.profiles&&p.profiles.store_name)}</div></div><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Nonaktifkan":"Aktifkan"}</button></div>`).join("");
+}
+function sheetHtml(){
+ const s=S.sheet;if(!s)return "";let h='<div class="ov" data-a="close"><div class="sh" data-stop="1">';
+ if(s.t==="d"){const p=S.pm[s.i],f=p.profiles||{};
+  h+=`<div class="im" style="margin:-16px -16px 12px;height:160px;border-radius:22px 22px 0 0">${p.photo?`<img src="${esc(p.photo)}" alt="">`:"🛍️"}</div><h2 style="margin:0">${esc(p.name)}</h2><div class="mt">${esc(f.store_name)} · ${esc(f.house)}</div><div class="pp" style="font-size:20px">${rp(p.price)}<small>/${esc(p.unit)}</small></div><p>${esc(p.description||"")}</p>${revHtml(f)}`+
+  (p.seller===S.sess.user.id?'<p class="mt">Ini dagangan Anda sendiri.</p>':`<div class="row"><span class="mt">Jumlah</span><div class="qt"><button data-a="dq" data-d="-1">−</button><b>${S.dq}</b><button data-a="dq" data-d="1">+</button></div></div><button class="btn" data-a="add" data-i="${p.id}">${p.kind==="jasa"?"Booking":"Tambah ke keranjang"} · ${rp(p.price*S.dq)}</button>`);
+ }else if(s.t==="c"){
+  h+='<h2 style="margin:0 0 6px">Keranjang</h2>'+Object.keys(S.cart).map(k=>{const c=S.cart[k];return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><div><b>${esc(c.p.name)}</b><div class="mt">${rp(c.p.price)}</div></div><div class="qt"><button data-a="cq" data-i="${k}" data-d="-1">−</button><b>${c.q}</b><button data-a="cq" data-i="${k}" data-d="1">+</button></div></div>`}).join("")+
+  `<div class="sg"><button class="${S.mode==="antar"?"on":""}" data-a="mode" data-m="antar">🛵 Antar</button><button class="${S.mode==="ambil"?"on":""}" data-a="mode" data-m="ambil">🏠 Ambil sendiri</button></div><div class="row"><b>Total</b><b style="font-size:18px">${rp(sub())}</b></div><p class="mt">Pembayaran langsung ke penjual (tunai atau transfer). Dari beberapa toko akan dibuat pesanan terpisah.</p><button class="btn" style="background:var(--or)" data-a="order">Pesan sekarang</button>`;
+ }else if(s.t==="n"){
+  h+='<h2 style="margin:0 0 6px">Notifikasi</h2>'+(("Notification" in window&&Notification.permission==="default")?'<button class="btn o" data-a="perm">Aktifkan notifikasi di perangkat ini</button>':"")+(S.notifs.length?S.notifs.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>${esc(n.title)}</b><div class="mt">${esc(n.body||"")} · ${new Date(n.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>`).join(""):'<p class="mt">Belum ada notifikasi.</p>');
+ }else if(s.t==="r"){
+  h+=`<h2 style="margin:0 0 6px">Beri ulasan</h2><p class="mt">Pesanan #${s.o}</p><div style="text-align:center;margin:8px 0">${[1,2,3,4,5].map(i=>`<button class="star" data-a="star" data-n="${i}">${i<=S.rstar?"★":"☆"}</button>`).join("")}</div><textarea class="f" id="rc" rows="3" maxlength="500" placeholder="Ceritakan pengalaman Anda (opsional)">${esc(S.rc)}</textarea><button class="btn" data-a="sendrv" data-i="${s.o}" data-s="${s.s}">Kirim ulasan</button>`;
+ }else h+=`<div style="text-align:center;padding:20px"><div style="font-size:60px">✅</div><h2>Pesanan terkirim!</h2><p class="mt">Lihat statusnya di tab Pesanan dan hubungi penjual lewat WhatsApp.</p><button class="btn" data-a="close">Kembali belanja</button></div>`;
+ return h+"</div></div>";
+}
+function draw(){
+ const a=$("app"),n=$("nav");
+ if(S.view==="auth"){a.innerHTML=vAuth();n.innerHTML="";$("bar").innerHTML="";$("sheet").innerHTML="";$("bell").innerHTML="";return}
+ if(S.view==="claim"){a.innerHTML=vClaim();n.innerHTML="";$("bell").innerHTML="";return}
+ const t=S.tab;
+ a.innerHTML=t==="orders"?vOrders():t==="store"?vStore():t==="admin"?vAdmin():vHome();
+ const tabs=[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["orders","🧾","Pesanan"],["store","🏪","Toko Saya"]];
+ if(S.prof.role==="admin")tabs.push(["admin","🛡️","Admin"]);
+ n.innerHTML="<div>"+tabs.map(x=>`<button class="${t===x[0]?"on":""}" data-a="tab" data-t="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")+"</div>";
+ $("bell").innerHTML=`<button data-a="bell">🔔${S.unread?`<i>${S.unread}</i>`:""}</button>`;
+ $("bar").innerHTML=cnt()&&(t==="home"||t==="jasa")?`<div class="bar"><button data-a="cart"><span>🛒 ${cnt()} item</span><span>${rp(sub())} · Lihat keranjang</span></button></div>`:"";
+ $("sheet").innerHTML=sheetHtml();
+}
+function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(r,"image/jpeg",.8)};i.src=URL.createObjectURL(f)})}
+document.addEventListener("change",async e=>{if(e.target.id==="q"){S.q=e.target.value.trim();await load(true);draw()}});
+document.addEventListener("click",async ev=>{
+ const t=ev.target.closest("[data-a]");if(!t)return;
+ if(t.dataset.a==="close"&&ev.target.closest("[data-stop]")&&!ev.target.closest("button"))return;
+ const d=t.dataset,a=d.a;ev.preventDefault();
+ try{
+ if(a==="sw"){S.signup=!S.signup;return draw()}
+ if(a==="login"){const {data,error}=await sb.auth.signInWithPassword({email:v("em"),password:v("pw")});if(err(error))return;S.sess=data.session;return after()}
+ if(a==="signup"){const {data,error}=await sb.auth.signUp({email:v("em"),password:v("pw")});if(err(error))return;if(!data.session)return alert("Cek email Anda untuk konfirmasi, lalu masuk.");S.sess=data.session;return after()}
+ if(a==="out"){await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;S.cart={};return after()}
+ if(a==="claim"){const {error}=await sb.rpc("claim_house",{p_code:v("kd"),p_name:v("nm"),p_wa:v("wa")});if(err(error))return;return after()}
+ if(a==="tab"){S.tab=d.t;S.q="";S.cat="Semua";return tabLoad()}
+ if(a==="cat"){S.cat=d.c;await load(true);return draw()}
+ if(a==="more"){S.page++;await load(false);return draw()}
+ if(a==="open"){S.sheet={t:"d",i:+d.i};S.dq=1;S.rev=[];draw();const {data}=await sb.from("reviews").select("rating,comment,bp:profiles!reviews_buyer_fkey(name)").eq("seller",S.pm[d.i].seller).order("created_at",{ascending:false}).limit(5);S.rev=data||[]}
+ else if(a==="bell"){S.sheet={t:"n"};draw();const ids=S.notifs.filter(n=>!n.read).map(n=>n.id);if(ids.length){await sb.from("notifications").update({read:true}).in("id",ids);S.notifs.forEach(n=>n.read=true);S.unread=0}}
+ else if(a==="perm"){try{await Notification.requestPermission()}catch(x){}}
+ else if(a==="rate"){S.rstar=5;S.rc="";S.sheet={t:"r",o:+d.i,s:d.s}}
+ else if(a==="star"){S.rc=v("rc");S.rstar=+d.n}
+ else if(a==="sendrv"){const {error}=await sb.from("reviews").insert({order_id:+d.i,seller:d.s,rating:S.rstar,comment:v("rc")||null});if(err(error))return;S.myrev[d.i]=true;S.sheet=null;toast("Terima kasih!","Ulasan Anda terkirim.")}
+ else if(a==="close")S.sheet=null;
+ else if(a==="dq")S.dq=Math.max(1,S.dq+ +d.d);
+ else if(a==="add"){const p=S.pm[d.i],c=S.cart[d.i]||{p,q:0};c.q+=S.dq;S.cart[d.i]=c;S.sheet=null}
+ else if(a==="cart")S.sheet={t:"c"};
+ else if(a==="cq"){S.cart[d.i].q+=+d.d;if(S.cart[d.i].q<1)delete S.cart[d.i];if(!cnt())S.sheet=null}
+ else if(a==="mode")S.mode=d.m;
+ else if(a==="order"){
+  const by={};Object.values(S.cart).forEach(c=>(by[c.p.seller]=by[c.p.seller]||[]).push(c));
+  for(const s in by){const tot=by[s].reduce((x,c)=>x+c.q*c.p.price,0);
+   const {data:o,error}=await sb.from("orders").insert({seller:s,mode:S.mode,total:tot}).select().single();if(err(error))return;
+   const r=await sb.from("order_items").insert(by[s].map(c=>({order_id:o.id,product_id:c.p.id,name:c.p.name,price:c.p.price,qty:c.q})));if(err(r.error))return}
+  S.cart={};S.sheet={t:"x"}}
+ else if(a==="wa"){const {data,error}=await sb.rpc("order_contact",{oid:+d.i});if(err(error))return;if(!data)return alert("Nomor tidak tersedia.");let n=String(data).replace(/\D/g,"").replace(/^0/,"62");window.open("https://wa.me/"+n,"_blank");return}
+ else if(a==="adv"){const {error}=await sb.from("orders").update({status:d.s}).eq("id",+d.i);if(err(error))return;return tabLoad()}
+ else if(a==="mkstore"){const n=v("sn");if(!n)return;const {error}=await sb.from("profiles").update({store_name:n}).eq("id",S.sess.user.id);if(err(error))return;S.prof.store_name=n;return tabLoad()}
+ else if(a==="addp"){
+  const n=v("np"),h=+v("nh");if(!n||!h)return alert("Isi nama dan harga.");
+  let photo=null;const f=$("nf").files[0];
+  if(f){const b=await shrink(f),path=S.sess.user.id+"/"+Date.now()+".jpg";const u=await sb.storage.from("produk").upload(path,b,{contentType:"image/jpeg"});if(err(u.error))return;photo=sb.storage.from("produk").getPublicUrl(path).data.publicUrl}
+  const {error}=await sb.from("products").insert({name:n,price:h,unit:v("nu")||"item",kind:$("nk").value,category:$("nc").value,description:v("nd"),photo});if(err(error))return;return tabLoad()}
+ else if(a==="tgl"){const {error}=await sb.from("products").update({active:d.v!=="true"}).eq("id",+d.i);if(err(error))return;return tabLoad()}
+ }catch(x){err(x)}
+ draw();
+});
+boot();
+</script>
+</body>
+</html>
