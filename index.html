@@ -45,15 +45,14 @@ nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-wei
 </head>
 <body>
 <div class="app" id="app"></div><div id="bar"></div><nav id="nav"></nav><div id="sheet"></div><div id="bell"></div><div id="toast"></div>
- <script>
-window.onerror=function(m,s,l){document.body.insertAdjacentHTML("afterbegin",'<pre style="padding:12px;color:#c00;white-space:pre-wrap;font-size:13px">Error: '+m+' (baris '+l+')</pre>')};
+<script>
+window.onerror=function(m,u,l){document.body.insertAdjacentHTML("afterbegin",'<pre style="padding:12px;color:#c00;white-space:pre-wrap;font-size:13px">Error: '+m+' (baris '+l+')</pre>')};
 window.onunhandledrejection=function(e){document.body.insertAdjacentHTML("afterbegin",'<pre style="padding:12px;color:#c00;white-space:pre-wrap;font-size:13px">Error: '+((e.reason&&e.reason.message)||e.reason)+'</pre>')};
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
+<script src="config.js"></script>
 <script>
-/* ISI DUA BARIS INI dari Supabase > Project Settings > API */
-const SUPABASE_URL="https://uhssuwqsxlregdgnvapo.supabase.co", SUPABASE_KEY="sb_publishable_nfsJcV_x00P9QNJF8s79uQ_UsTilbwn";
-
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const S={view:"auth",signup:false,tab:"home",cat:"Semua",q:"",page:0,prods:[],pm:{},more:false,cart:{},mode:"antar",sheet:null,dq:1,sess:null,prof:null,mine:[],orders:[],houses:[],mod:[],notifs:[],unread:0,rev:[],myrev:{},rstar:5,rc:""};
 const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
@@ -110,7 +109,7 @@ async function initNotif(){
 }
 function toast(t,b){const e=$("toast");e.innerHTML="<b>"+esc(t)+"</b><div class='mt'>"+esc(b||"")+"</div>";e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",5000)}
 function revHtml(f){return `<div style="margin:6px 0 10px"><b>${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" ulasan)":"Belum ada ulasan"}</b>`+S.rev.map(r=>`<div style="padding:6px 0;border-top:1px solid var(--bd)"><span style="color:#f5b301">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span> <span class="mt">${esc(r.bp&&r.bp.name)}</span>${r.comment?`<div>${esc(r.comment)}</div>`:""}</div>`).join("")+"</div>"}
-function card(p){const s=p.profiles||{};return `<div class="pc" data-a="open" data-i="${p.id}"><div class="im">${p.photo?`<img src="${esc(p.photo)}" alt="">`:(p.kind==="jasa"?"🔧":"🛍️")}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="ps">${esc(s.store_name)} · ${esc(s.house)}${s.rating_count?" · ⭐ "+s.rating_avg:""}</div><div class="pp">${rp(p.price)}<small>/${esc(p.unit)}</small></div></div></div>`}
+function card(p){const s=p.profiles||{};return `<div class="pc" data-a="open" data-i="${p.id}"><div class="im">${p.photo?`<img src="${esc(p.photo)}" alt="">`:(p.kind==="jasa"?"🔧":"🛍️")}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="ps">${esc(s.store_name)} · ${esc(s.house)}${s.rating_count?" · ⭐ "+s.rating_avg:""}</div><div class="pp">${rp(p.price)}<small>/${esc(p.unit)}</small></div><div class="ps">${p.sold||0} terjual</div></div></div>`}
 function vAuth(){return `<div class="au"><h1>Pasar Tetangga</h1><p class="mt">Marketplace UMKM warga perumahan</p><input class="f" id="em" type="email" placeholder="Email"><input class="f" id="pw" type="password" placeholder="Kata sandi (min. 6 karakter)"><button class="btn" data-a="${S.signup?"signup":"login"}">${S.signup?"Daftar":"Masuk"}</button><p class="mt" style="text-align:center"><a href="#" data-a="sw" style="color:var(--ac)">${S.signup?"Sudah punya akun? Masuk":"Belum punya akun? Daftar"}</a></p></div>`}
 function vClaim(){return `<div class="au"><h1>Satu langkah lagi</h1><p class="mt">Masukkan kode undangan rumah dari pengurus.</p><input class="f" id="nm" placeholder="Nama lengkap"><input class="f" id="wa" type="tel" placeholder="Nomor WhatsApp (08xx)"><input class="f" id="kd" placeholder="Kode undangan" style="text-transform:uppercase"><button class="btn" data-a="claim">Verifikasi rumah</button><p class="mt" style="text-align:center"><a href="#" data-a="out" style="color:var(--ac)">Keluar</a></p></div>`}
 function vHome(){
@@ -138,7 +137,7 @@ function vAdmin(){
 function sheetHtml(){
  const s=S.sheet;if(!s)return "";let h='<div class="ov" data-a="close"><div class="sh" data-stop="1">';
  if(s.t==="d"){const p=S.pm[s.i],f=p.profiles||{};
-  h+=`<div class="im" style="margin:-16px -16px 12px;height:160px;border-radius:22px 22px 0 0">${p.photo?`<img src="${esc(p.photo)}" alt="">`:"🛍️"}</div><h2 style="margin:0">${esc(p.name)}</h2><div class="mt">${esc(f.store_name)} · ${esc(f.house)}</div><div class="pp" style="font-size:20px">${rp(p.price)}<small>/${esc(p.unit)}</small></div><p>${esc(p.description||"")}</p>${revHtml(f)}`+
+  h+=`<div class="im" style="margin:-16px -16px 12px;height:160px;border-radius:22px 22px 0 0">${p.photo?`<img src="${esc(p.photo)}" alt="">`:"🛍️"}</div><h2 style="margin:0">${esc(p.name)}</h2><div class="mt">${esc(f.store_name)} · ${esc(f.house)} · ${p.sold||0} terjual</div><div class="pp" style="font-size:20px">${rp(p.price)}<small>/${esc(p.unit)}</small></div><p>${esc(p.description||"")}</p>${revHtml(f)}`+
   (p.seller===S.sess.user.id?'<p class="mt">Ini dagangan Anda sendiri.</p>':`<div class="row"><span class="mt">Jumlah</span><div class="qt"><button data-a="dq" data-d="-1">−</button><b>${S.dq}</b><button data-a="dq" data-d="1">+</button></div></div><button class="btn" data-a="add" data-i="${p.id}">${p.kind==="jasa"?"Booking":"Tambah ke keranjang"} · ${rp(p.price*S.dq)}</button>`);
  }else if(s.t==="c"){
   h+='<h2 style="margin:0 0 6px">Keranjang</h2>'+Object.keys(S.cart).map(k=>{const c=S.cart[k];return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><div><b>${esc(c.p.name)}</b><div class="mt">${rp(c.p.price)}</div></div><div class="qt"><button data-a="cq" data-i="${k}" data-d="-1">−</button><b>${c.q}</b><button data-a="cq" data-i="${k}" data-d="1">+</button></div></div>`}).join("")+
