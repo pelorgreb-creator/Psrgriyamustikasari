@@ -105,7 +105,7 @@ async function loadMine(){
  const {data}=await sb.from("products").select("*").eq("seller",S.sess.user.id).order("created_at",{ascending:false});S.mine=data||[];
 }
 async function loadAdmin(){
- S.houses=(await sb.from("houses").select("code,house_no,claimed_by").order("house_no")).data||[];
+ S.houses=(await sb.from("houses").select("code,house_no,used,max_uses").order("house_no")).data||[];
  S.mod=(await sb.from("products").select("id,name,active,profiles(store_name)").order("created_at",{ascending:false}).limit(30)).data||[];
 }
 let ch=null;
@@ -146,7 +146,7 @@ function vStore(){
  S.mine.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><div class="mt">${rp(p.price)}/${esc(p.unit)} · ${p.active?"tayang":"disembunyikan"}</div></div><div style="display:flex;gap:6px"><button class="btn s" data-a="edit" data-i="${p.id}">Edit</button><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Sembunyikan":"Tayangkan"}</button></div></div>`).join("");
 }
 function vAdmin(){
- return `<div class="hd"><b>Admin</b></div><h2>Kode undangan rumah</h2>`+S.houses.map(h=>`<div class="card row"><b>${esc(h.house_no)}</b><span>${esc(h.code)}</span><span class="bd">${h.claimed_by?"terpakai":"belum"}</span></div>`).join("")+
+ return `<div class="hd"><b>Admin</b></div><h2>Kode undangan rumah</h2>`+S.houses.map(h=>`<div class="card row"><b>${esc(h.house_no)}</b><span>${esc(h.code)}</span><span class="bd">${h.used||0}/${h.max_uses||10} terpakai</span></div>`).join("")+
  `<h2>Moderasi produk terbaru</h2>`+S.mod.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><div class="mt">${esc(p.profiles&&p.profiles.store_name)}</div></div><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Nonaktifkan":"Aktifkan"}</button></div>`).join("");
 }
 function sheetHtml(){
