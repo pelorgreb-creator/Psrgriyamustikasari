@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Pasar Tetangga</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00a35c">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1a1f24;--mu:#6b7480;--ac:#00a35c;--acs:#e0f6ec;--or:#ff6a1a;--bd:#e6e9ed}
@@ -108,15 +111,33 @@ async function loadAdmin(){
  S.houses=(await sb.from("houses").select("code,house_no,used,max_uses").order("house_no")).data||[];
  S.mod=(await sb.from("products").select("id,name,active,profiles(store_name)").order("created_at",{ascending:false}).limit(30)).data||[];
 }
+const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&typeof VAPID_PUBLIC_KEY!=="undefined";
+const u8=b=>{const p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+async function enablePush(){
+ if(!pushOK())return alert("Browser ini belum mendukung notifikasi pop-up. Di iPhone, tambahkan aplikasi ke Layar Utama dulu (Bagikan > Tambah ke Layar Utama), lalu buka dari ikonnya.");
+ const perm=await Notification.requestPermission();
+ if(perm!=="granted")return alert("Izin notifikasi ditolak. Aktifkan lewat pengaturan situs di browser, lalu coba lagi.");
+ const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC_KEY)});
+ const j=sub.toJSON();
+ const {error}=await sb.from("push_subs").upsert({user_id:S.sess.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:"endpoint"});
+ if(err(error))return;S.push=true;toast("Aktif","Notifikasi pop-up diaktifkan di perangkat ini.");
+}
+async function dropPush(){
+ try{if(pushOK()){const r=await navigator.serviceWorker.getRegistration();const sub=r&&await r.pushManager.getSubscription();if(sub){await sb.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}}}catch(e){}
+ S.push=false;
+}
 let ch=null;
 async function initNotif(){
  const uid=S.sess.user.id;
  const {data}=await sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(30);
  S.notifs=data||[];S.unread=S.notifs.filter(n=>!n.read).length;
+ S.push=false;try{if(pushOK()&&Notification.permission==="granted"){const r=await navigator.serviceWorker.getRegistration();S.push=!!(r&&await r.pushManager.getSubscription())}}catch(e){}
  if(ch)sb.removeChannel(ch);
  ch=sb.channel("notif-"+uid).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+uid},async p=>{
   const n=p.new;S.notifs.unshift(n);S.unread++;toast(n.title,n.body);
-  if("Notification" in window&&Notification.permission==="granted")try{new Notification(n.title,{body:n.body})}catch(e){}
+  if(!S.push&&"Notification" in window&&Notification.permission==="granted")try{new Notification(n.title,{body:n.body})}catch(e){}
   if(S.view==="app"&&S.tab==="orders"&&!S.sheet)await loadOrders();
   if(!S.sheet||S.sheet.t==="n"||S.sheet.t==="d")draw();
  }).subscribe();
@@ -129,7 +150,7 @@ function vClaim(){return `<div class="au"><h1>Satu langkah lagi</h1><p class="mt
 function vHome(){
  const j=S.tab==="jasa";
  return `<div class="hd"><b>${j?"Jasa Warga":"Pasar Tetangga"}</b><div style="font-size:12px;opacity:.9">${S.prof?"Halo "+esc(S.prof.name)+" · "+esc(S.prof.house):"Selamat datang, tamu"}</div><input id="q" value="${esc(S.q)}" placeholder="Cari ${j?"jasa":"produk"} lalu tekan Enter"></div>`+
- (S.sess?"":`<div class="card" style="margin:14px 16px 0;background:var(--acs);border-color:var(--ac)"><b>Anda melihat sebagai tamu</b><div class="mt" style="margin:2px 0 8px">Siapa saja boleh melihat. Membeli hanya untuk warga yang sudah diundang pengurus.</div><button class="btn s" data-a="gologin">Masuk / Daftar warga</button></div>`)+(j?"":`<div class="ban"><div><b>Belanja dari tetangga</b><span>Gratis ongkir se-perumahan, bayar langsung ke penjual</span></div><i>🏘️</i></div><div class="chips">${["Semua","Makanan","Minuman","Camilan","Kebutuhan"].map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-c="${c}">${{Semua:"🏘️",Makanan:"🍛",Minuman:"🧋",Camilan:"🍪",Kebutuhan:"🧺"}[c]} ${c}</button>`).join("")}</div>`)+
+ (S.sess?"":`<div class="card" style="margin:14px 16px 0;background:var(--acs);border-color:var(--ac)"><b>Anda melihat sebagai tamu</b><div class="mt" style="margin:2px 0 8px">Siapa saja boleh melihat. Membeli hanya untuk warga yang sudah diundang pengurus.</div><button class="btn s" data-a="gologin">Masuk / Daftar warga</button></div>`)+(S.sess&&!S.push&&pushOK()?`<div class="card" style="margin:14px 16px 0"><b>🔔 Aktifkan notifikasi pop-up</b><div class="mt" style="margin:2px 0 8px">Terima pemberitahuan pesanan di HP walau aplikasi sedang ditutup.</div><button class="btn s" data-a="perm">Aktifkan</button></div>`:"")+(j?"":`<div class="ban"><div><b>Belanja dari tetangga</b><span>Gratis ongkir se-perumahan, bayar langsung ke penjual</span></div><i>🏘️</i></div><div class="chips">${["Semua","Makanan","Minuman","Camilan","Kebutuhan"].map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-c="${c}">${{Semua:"🏘️",Makanan:"🍛",Minuman:"🧋",Camilan:"🍪",Kebutuhan:"🧺"}[c]} ${c}</button>`).join("")}</div>`)+
  `<h2>${j?"Layanan tetangga":"Terbaru di sekitar Anda"}</h2><div class="grid">${S.prods.length?S.prods.map(card).join(""):'<div class="empty">Belum ada yang tayang.</div>'}</div>`+(S.more?'<div style="padding:16px"><button class="btn o" data-a="more">Muat lagi</button></div>':"");
 }
 const alamat=b=>!b?"":(b.no_rumah?"No "+esc(b.no_rumah)+", RT "+esc(b.rt||"-")+" · "+esc(b.house):esc(b.house||""));
@@ -160,7 +181,7 @@ function sheetHtml(){
  }else if(s.t==="e"){const p=S.mine.find(x=>x.id===s.i)||{};
   h+=`<h2 style="margin:0 0 6px">Edit produk</h2><label class="mt">Nama</label><input class="f" id="ep" value="${esc(p.name)}"><label class="mt">Harga (Rp)</label><input class="f" id="eh" type="number" inputmode="numeric" value="${esc(p.price)}"><label class="mt">Satuan</label><input class="f" id="eu" value="${esc(p.unit)}"><label class="mt">Jenis</label><select class="f" id="ek"><option value="produk"${p.kind==="produk"?" selected":""}>Produk</option><option value="jasa"${p.kind==="jasa"?" selected":""}>Jasa</option></select><label class="mt">Kategori</label><select class="f" id="ec">${["Makanan","Minuman","Camilan","Kebutuhan"].map(c=>`<option${p.category===c?" selected":""}>${c}</option>`).join("")}</select><label class="mt">Deskripsi</label><textarea class="f" id="ed" rows="3">${esc(p.description||"")}</textarea>${p.photo?`<div class="mt">Foto saat ini:</div><img src="${esc(p.photo)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px">`:""}<label class="mt" style="display:block;margin-top:8px">Ganti foto (opsional)</label><input class="f" id="ef" type="file" accept="image/*"><button class="btn" data-a="saveedit" data-i="${p.id}">Simpan perubahan</button><button class="btn o" data-a="close">Batal</button>`;
  }else if(s.t==="n"){
-  h+='<h2 style="margin:0 0 6px">Notifikasi</h2>'+(("Notification" in window&&Notification.permission==="default")?'<button class="btn o" data-a="perm">Aktifkan notifikasi di perangkat ini</button>':"")+(S.notifs.length?S.notifs.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>${esc(n.title)}</b><div class="mt">${esc(n.body||"")} · ${new Date(n.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>`).join(""):'<p class="mt">Belum ada notifikasi.</p>');
+  h+='<h2 style="margin:0 0 6px">Notifikasi</h2>'+(!S.push&&pushOK()?'<button class="btn o" data-a="perm">Aktifkan notifikasi pop-up di perangkat ini</button>':"")+(S.notifs.length?S.notifs.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>${esc(n.title)}</b><div class="mt">${esc(n.body||"")} · ${new Date(n.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>`).join(""):'<p class="mt">Belum ada notifikasi.</p>');
  }else if(s.t==="r"){
   h+=`<h2 style="margin:0 0 6px">Beri ulasan</h2><p class="mt">Pesanan #${s.o}</p><div style="text-align:center;margin:8px 0">${[1,2,3,4,5].map(i=>`<button class="star" data-a="star" data-n="${i}">${i<=S.rstar?"★":"☆"}</button>`).join("")}</div><textarea class="f" id="rc" rows="3" maxlength="500" placeholder="Ceritakan pengalaman Anda (opsional)">${esc(S.rc)}</textarea><button class="btn" data-a="sendrv" data-i="${s.o}" data-s="${s.s}">Kirim ulasan</button>`;
  }else h+=`<div style="text-align:center;padding:20px"><div style="font-size:60px">✅</div><h2>Pesanan terkirim!</h2><p class="mt">Lihat statusnya di tab Pesanan dan hubungi penjual lewat WhatsApp.</p><button class="btn" data-a="close">Kembali belanja</button></div>`;
@@ -191,14 +212,14 @@ document.addEventListener("click",async ev=>{
  if(a==="guest"){S.wantAuth=false;return after()}
  if(a==="login"){const {data,error}=await sb.auth.signInWithPassword({email:v("em"),password:v("pw")});if(err(error))return;S.sess=data.session;return after()}
  if(a==="signup"){const {data,error}=await sb.auth.signUp({email:v("em"),password:v("pw")});if(err(error))return;if(!data.session)return alert("Cek email Anda untuk konfirmasi, lalu masuk.");S.sess=data.session;return after()}
- if(a==="out"){await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;S.cart={};return after()}
+ if(a==="out"){await dropPush();await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;S.cart={};return after()}
  if(a==="claim"){if(!v("nm")||!v("nr")||!v("rt")||!v("kd"))return alert("Lengkapi nama, nomor rumah, RT, dan kode undangan.");const {error}=await sb.rpc("claim_house",{p_code:v("kd"),p_name:v("nm"),p_wa:v("wa"),p_rumah:v("nr"),p_rt:v("rt")});if(err(error))return;return after()}
  if(a==="tab"){if(d.t==="login"){S.wantAuth=true;S.view="auth";return draw()}S.tab=d.t;S.q="";S.cat="Semua";return tabLoad()}
  if(a==="cat"){S.cat=d.c;await load(true);return draw()}
  if(a==="more"){S.page++;await load(false);return draw()}
  if(a==="open"){S.sheet={t:"d",i:+d.i};S.dq=1;S.rev=[];draw();const {data}=await sb.from("reviews").select(S.sess?"rating,comment,bp:profiles!reviews_buyer_fkey(name)":"rating,comment").eq("seller",S.pm[d.i].seller).order("created_at",{ascending:false}).limit(5);S.rev=data||[]}
  else if(a==="bell"){S.sheet={t:"n"};draw();const ids=S.notifs.filter(n=>!n.read).map(n=>n.id);if(ids.length){await sb.from("notifications").update({read:true}).in("id",ids);S.notifs.forEach(n=>n.read=true);S.unread=0}}
- else if(a==="perm"){try{await Notification.requestPermission()}catch(x){}}
+ else if(a==="perm"){await enablePush()}
  else if(a==="rate"){S.rstar=5;S.rc="";S.sheet={t:"r",o:+d.i,s:d.s}}
  else if(a==="star"){S.rc=v("rc");S.rstar=+d.n}
  else if(a==="sendrv"){const {error}=await sb.from("reviews").insert({order_id:+d.i,seller:d.s,rating:S.rstar,comment:v("rc")||null});if(err(error))return;S.myrev[d.i]=true;S.sheet=null;toast("Terima kasih!","Ulasan Anda terkirim.")}
