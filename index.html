@@ -6,6 +6,8 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#00a35c">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pasar Tetangga">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1a1f24;--mu:#6b7480;--ac:#00a35c;--acs:#e0f6ec;--or:#ff6a1a;--bd:#e6e9ed}
@@ -57,10 +59,21 @@ nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-wei
 .ban b{font-size:16px;display:block}.ban span{font-size:12px}.ban i{font-size:40px;font-style:normal}
 .pc{box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .pn{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.x2{background:none;border:0;color:var(--mu);font-size:16px;padding:4px;cursor:pointer}
+.pg{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#00a35c,#0b7d52);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto}
+.pg img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pg .btn{background:#fff;color:#0b7d52;max-width:320px;font-size:17px;padding:16px}
+.pg ol{text-align:left;max-width:320px;line-height:1.9;padding-left:20px}
+.msgs{height:50vh;overflow:auto;padding:4px 0;display:flex;flex-direction:column;gap:6px}
+.mb{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--bg);align-self:flex-start;white-space:pre-wrap;word-break:break-word}
+.mb.me{background:var(--ac);color:#fff;align-self:flex-end}
+.mb small{display:block;font-size:10px;opacity:.7;margin-top:2px}
+.cbar{display:flex;gap:8px;align-items:center;position:sticky;bottom:-16px;background:var(--card);padding:8px 0 0}
+.nb{font-style:normal;font-size:10px;background:var(--or);color:#fff;border-radius:9px;padding:0 5px;position:relative;top:-8px;margin-left:-6px}
 </style>
 </head>
 <body>
-<div class="app" id="app"></div><div id="bar"></div><nav id="nav"></nav><div id="sheet"></div><div id="bell"></div><div id="toast"></div>
+<div class="app" id="app"></div><div id="bar"></div><nav id="nav"></nav><div id="sheet"></div><div id="bell"></div><div id="toast"></div><div id="pasang"></div>
 <script>
 window.onerror=function(m,u,l){document.body.insertAdjacentHTML("afterbegin",'<pre style="padding:12px;color:#c00;white-space:pre-wrap;font-size:13px">Error: '+m+' (baris '+l+')</pre>')};
 window.onunhandledrejection=function(e){document.body.insertAdjacentHTML("afterbegin",'<pre style="padding:12px;color:#c00;white-space:pre-wrap;font-size:13px">Error: '+((e.reason&&e.reason.message)||e.reason)+'</pre>')};
@@ -70,7 +83,7 @@ window.onunhandledrejection=function(e){document.body.insertAdjacentHTML("afterb
 <script src="config.js"></script>
 <script>
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const S={view:"auth",signup:false,tab:"home",cat:"Semua",q:"",page:0,prods:[],pm:{},more:false,cart:{},mode:"antar",sheet:null,dq:1,sess:null,prof:null,mine:[],orders:[],houses:[],mod:[],notifs:[],unread:0,rev:[],myrev:{},rstar:5,rc:""};
+const S={view:"auth",signup:false,tab:"home",cat:"Semua",q:"",page:0,prods:[],pm:{},more:false,cart:{},mode:"antar",sheet:null,dq:1,sess:null,prof:null,mine:[],orders:[],msgs:[],convs:[],houses:[],mod:[],notifs:[],unread:0,rev:[],myrev:{},rstar:5,rc:""};
 const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
@@ -79,7 +92,7 @@ const cnt=()=>Object.values(S.cart).reduce((a,c)=>a+c.q,0), sub=()=>Object.value
 
 async function boot(){S.sess=(await sb.auth.getSession()).data.session;await after()}
 async function after(){
- if(!S.sess){S.prof=null;S.view=S.wantAuth?"auth":"app";if(["orders","store","admin"].includes(S.tab))S.tab="home";return tabLoad()}
+ if(!S.sess){S.prof=null;S.view=S.wantAuth?"auth":"app";if(["orders","chat","store","admin"].includes(S.tab))S.tab="home";return tabLoad()}
  S.wantAuth=false;
  const {data}=await sb.from("profiles").select("id,name,house,store_name,role").eq("id",S.sess.user.id).maybeSingle();
  S.prof=data;S.view=data?"app":"claim";if(data)await initNotif();await tabLoad();
@@ -88,6 +101,7 @@ async function tabLoad(){
  if(S.view!=="app")return draw();
  if(S.tab==="home"||S.tab==="jasa")await load(true);
  else if(S.tab==="orders")await loadOrders();
+ else if(S.tab==="chat")await loadConvs();
  else if(S.tab==="store")await loadMine();
  else if(S.tab==="admin")await loadAdmin();
  draw();
@@ -111,6 +125,20 @@ async function loadAdmin(){
  S.houses=(await sb.from("houses").select("code,house_no,used,max_uses").order("house_no")).data||[];
  S.mod=(await sb.from("products").select("id,name,active,profiles(store_name)").order("created_at",{ascending:false}).limit(30)).data||[];
 }
+let ip=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e});
+window.addEventListener("appinstalled",()=>{ip=null;try{localStorage.setItem("instX",String(Date.now()+31536e7))}catch(x){}draw()});
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const instOff=()=>{try{return +localStorage.getItem("instX")>Date.now()-6048e5}catch(e){return false}};
+function instCard(){
+ if(standalone()||instOff())return "";
+ return `<div class="card" style="margin:14px 16px 0;display:flex;gap:10px;align-items:center"><div style="font-size:30px">📲</div><div style="flex:1"><b>Pasang aplikasi di HP</b><div class="mt">Buka lebih cepat dari layar utama.</div></div><button class="btn s" style="margin:0" data-a="inst">Pasang</button><button class="x2" data-a="instx" aria-label="Tutup">✕</button></div>`;
+}
+function drawPasang(msg){
+ const el=$("pasang");
+ if(!new URLSearchParams(location.search).has("pasang")||standalone()||el.dataset.off){el.innerHTML="";return}
+ el.innerHTML=`<div class="pg"><img src="icon-192.png" alt=""><h1 style="margin:16px 0 4px">Pasar Tetangga</h1><p style="margin:0 0 24px;opacity:.9">Marketplace UMKM warga perumahan</p>`+(msg||`<button class="btn" data-a="pg">📲 Pasang aplikasi</button><p style="font-size:13px;opacity:.85;margin-top:14px">Ketuk tombol di atas, lalu pilih <b>Instal</b>.</p>`)+`<a href="#" data-a="pgx" style="color:#fff;margin-top:18px;font-size:14px">Lanjut tanpa memasang</a></div>`;
+}
 const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&typeof VAPID_PUBLIC_KEY!=="undefined";
 const u8=b=>{const p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 async function enablePush(){
@@ -128,16 +156,50 @@ async function dropPush(){
  try{if(pushOK()){const r=await navigator.serviceWorker.getRegistration();const sub=r&&await r.pushManager.getSubscription();if(sub){await sb.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}}}catch(e){}
  S.push=false;
 }
+let cch=null;
+const PJ='pa:profiles!conversations_user_a_fkey(name,store_name),pb:profiles!conversations_user_b_fkey(name,store_name)';
+async function loadConvs(){const {data,error}=await sb.from("conversations").select("*,"+PJ).order("last_at",{ascending:false}).limit(50);if(!error)S.convs=data||[]}
+function other(c){const p=c.user_a===S.sess.user.id?c.pb:c.pa;return p?(p.store_name||p.name):"Warga"}
+function unreadN(){if(!S.sess)return 0;const me=S.sess.user.id;return S.convs.filter(c=>c.last_text&&c.last_sender&&c.last_sender!==me&&new Date(c.last_at)>new Date(c.user_a===me?c.a_read:c.b_read)).length}
+function msgsHtml(){const me=S.sess.user.id;if(!S.msgs.length)return '<div class="mt" style="text-align:center;padding:20px">Mulai percakapan dengan menulis pesan di bawah.</div>';return S.msgs.map(m=>`<div class="mb ${m.sender===me?"me":""}">${m.product_id&&S.pm[m.product_id]?`<small>📦 ${esc(S.pm[m.product_id].name)}</small>`:""}${esc(m.body)}<small>${new Date(m.created_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join("")}
+function paintMsgs(){const e=$("msgs");if(e){e.innerHTML=msgsHtml();e.scrollTop=e.scrollHeight}}
+async function openChat(oid,pid){
+ const me=S.sess.user.id,a=me<oid?me:oid,b=me<oid?oid:me;
+ let {data:c}=await sb.from("conversations").select("*,"+PJ).eq("user_a",a).eq("user_b",b).maybeSingle();
+ if(!c){const r=await sb.from("conversations").insert({user_a:a,user_b:b}).select("*,"+PJ).single();if(err(r.error))return;c=r.data}
+ await showChat(c,pid);
+}
+async function showChat(c,pid){
+ const me=S.sess.user.id,col=c.user_a===me?"a_read":"b_read";
+ S.sheet={t:"m",c:c.id,n:other(c),pid:pid||null};S.msgs=[];draw();
+ const {data}=await sb.from("messages").select("*").eq("conv_id",c.id).order("created_at",{ascending:true}).limit(100);
+ S.msgs=data||[];paintMsgs();
+ const now=new Date().toISOString();await sb.from("conversations").update({[col]:now}).eq("id",c.id);
+ const k=S.convs.find(x=>x.id===c.id);if(k)k[col]=now;
+ if(cch)sb.removeChannel(cch);
+ cch=sb.channel("chat-"+c.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conv_id=eq."+c.id},p=>{
+  if(!S.msgs.some(m=>m.id===p.new.id)){S.msgs.push(p.new);if(S.sheet&&S.sheet.t==="m"&&S.sheet.c===c.id)paintMsgs()}
+ }).subscribe();
+}
+function vChat(){
+ const me=S.sess.user.id,l=S.convs.filter(c=>c.last_text);
+ return `<div class="hd"><b>Chat</b></div><div style="height:12px"></div>`+(l.length?l.map(c=>{const un=c.last_sender&&c.last_sender!==me&&new Date(c.last_at)>new Date(c.user_a===me?c.a_read:c.b_read);return `<div class="card row" style="cursor:pointer" data-a="chatc" data-i="${c.id}"><div class="av">${esc(other(c).charAt(0).toUpperCase())}</div><div style="flex:1;min-width:0"><div class="row"><b>${esc(other(c))}</b><span class="mt">${new Date(c.last_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><div class="mt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${un?"font-weight:700;color:var(--tx)":""}">${c.last_sender===me?"Anda: ":""}${esc(c.last_text)}</div></div>${un?'<span class="bd" style="background:var(--or);color:#fff">baru</span>':""}</div>`}).join(""):'<div class="mt" style="text-align:center;padding:30px">Belum ada percakapan. Ketuk 💬 di halaman produk atau pesanan untuk memulai.</div>');
+}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mi"){e.preventDefault();$("sendb").click()}});
 let ch=null;
 async function initNotif(){
  const uid=S.sess.user.id;
  const {data}=await sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(30);
  S.notifs=data||[];S.unread=S.notifs.filter(n=>!n.read).length;
  S.push=false;try{if(pushOK()&&Notification.permission==="granted"){const r=await navigator.serviceWorker.getRegistration();S.push=!!(r&&await r.pushManager.getSubscription())}}catch(e){}
+ await loadConvs();
  if(ch)sb.removeChannel(ch);
  ch=sb.channel("notif-"+uid).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+uid},async p=>{
-  const n=p.new;S.notifs.unshift(n);S.unread++;toast(n.title,n.body);
-  if(!S.push&&"Notification" in window&&Notification.permission==="granted")try{new Notification(n.title,{body:n.body})}catch(e){}
+  const n=p.new;S.notifs.unshift(n);
+  var inChat=n.conv_id&&S.sheet&&S.sheet.t==="m"&&S.sheet.c===n.conv_id;
+  if(inChat){sb.from("notifications").update({read:true}).eq("id",n.id).then(()=>{});n.read=true}else{S.unread++;toast(n.title,n.body)}
+  if(n.conv_id)await loadConvs();
+  if(!inChat&&!S.push&&"Notification" in window&&Notification.permission==="granted")try{new Notification(n.title,{body:n.body})}catch(e){}
   if(S.view==="app"&&S.tab==="orders"&&!S.sheet)await loadOrders();
   if(!S.sheet||S.sheet.t==="n"||S.sheet.t==="d")draw();
  }).subscribe();
@@ -150,7 +212,7 @@ function vClaim(){return `<div class="au"><h1>Satu langkah lagi</h1><p class="mt
 function vHome(){
  const j=S.tab==="jasa";
  return `<div class="hd"><b>${j?"Jasa Warga":"Pasar Tetangga"}</b><div style="font-size:12px;opacity:.9">${S.prof?"Halo "+esc(S.prof.name)+" · "+esc(S.prof.house):"Selamat datang, tamu"}</div><input id="q" value="${esc(S.q)}" placeholder="Cari ${j?"jasa":"produk"} lalu tekan Enter"></div>`+
- (S.sess?"":`<div class="card" style="margin:14px 16px 0;background:var(--acs);border-color:var(--ac)"><b>Anda melihat sebagai tamu</b><div class="mt" style="margin:2px 0 8px">Siapa saja boleh melihat. Membeli hanya untuk warga yang sudah diundang pengurus.</div><button class="btn s" data-a="gologin">Masuk / Daftar warga</button></div>`)+(S.sess&&!S.push&&pushOK()?`<div class="card" style="margin:14px 16px 0"><b>🔔 Aktifkan notifikasi pop-up</b><div class="mt" style="margin:2px 0 8px">Terima pemberitahuan pesanan di HP walau aplikasi sedang ditutup.</div><button class="btn s" data-a="perm">Aktifkan</button></div>`:"")+(j?"":`<div class="ban"><div><b>Belanja dari tetangga</b><span>Gratis ongkir se-perumahan, bayar langsung ke penjual</span></div><i>🏘️</i></div><div class="chips">${["Semua","Makanan","Minuman","Camilan","Kebutuhan"].map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-c="${c}">${{Semua:"🏘️",Makanan:"🍛",Minuman:"🧋",Camilan:"🍪",Kebutuhan:"🧺"}[c]} ${c}</button>`).join("")}</div>`)+
+ instCard()+(S.sess?"":`<div class="card" style="margin:14px 16px 0;background:var(--acs);border-color:var(--ac)"><b>Anda melihat sebagai tamu</b><div class="mt" style="margin:2px 0 8px">Siapa saja boleh melihat. Membeli hanya untuk warga yang sudah diundang pengurus.</div><button class="btn s" data-a="gologin">Masuk / Daftar warga</button></div>`)+(S.sess&&!S.push&&pushOK()?`<div class="card" style="margin:14px 16px 0"><b>🔔 Aktifkan notifikasi pop-up</b><div class="mt" style="margin:2px 0 8px">Terima pemberitahuan pesanan di HP walau aplikasi sedang ditutup.</div><button class="btn s" data-a="perm">Aktifkan</button></div>`:"")+(j?"":`<div class="ban"><div><b>Belanja dari tetangga</b><span>Gratis ongkir se-perumahan, bayar langsung ke penjual</span></div><i>🏘️</i></div><div class="chips">${["Semua","Makanan","Minuman","Camilan","Kebutuhan"].map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-c="${c}">${{Semua:"🏘️",Makanan:"🍛",Minuman:"🧋",Camilan:"🍪",Kebutuhan:"🧺"}[c]} ${c}</button>`).join("")}</div>`)+
  `<h2>${j?"Layanan tetangga":"Terbaru di sekitar Anda"}</h2><div class="grid">${S.prods.length?S.prods.map(card).join(""):'<div class="empty">Belum ada yang tayang.</div>'}</div>`+(S.more?'<div style="padding:16px"><button class="btn o" data-a="more">Muat lagi</button></div>':"");
 }
 const alamat=b=>!b?"":(b.no_rumah?"No "+esc(b.no_rumah)+", RT "+esc(b.rt||"-")+" · "+esc(b.house):esc(b.house||""));
@@ -159,7 +221,7 @@ function vOrders(){
  const me=S.sess.user.id;
  return `<div class="hd"><b>Pesanan</b></div><div style="height:12px"></div>`+(S.orders.length?S.orders.map(o=>{
   const jual=o.seller===me;
-  return `<div class="card"><div class="row"><b>#${o.id} · ${jual?esc(o.bp&&o.bp.name)+" ("+alamat(o.bp)+")":esc(o.sp&&o.sp.store_name)}</b><span class="bd">${o.status}</span></div><div class="mt" style="margin:4px 0 8px">${o.order_items.map(i=>i.qty+"x "+esc(i.name)).join(", ")} · ${rp(o.total)} · ${o.mode}</div><button class="btn s o" data-a="wa" data-i="${o.id}">Chat WhatsApp</button>${!jual&&o.status==="selesai"?(S.myrev[o.id]?'<span class="bd">Sudah diulas</span>':`<button class="btn s" data-a="rate" data-i="${o.id}" data-s="${o.seller}">Beri ulasan</button>`):""}${jual&&NX[o.status]?`<button class="btn s" data-a="adv" data-i="${o.id}" data-s="${NX[o.status]}">Tandai ${NX[o.status]}</button>`:""}<div class="mt" style="margin-top:6px">${jual?"Pesanan masuk":"Pesanan Anda"}</div></div>`}).join(""):'<div class="empty" style="padding:30px">Belum ada pesanan.</div>');
+  return `<div class="card"><div class="row"><b>#${o.id} · ${jual?esc(o.bp&&o.bp.name)+" ("+alamat(o.bp)+")":esc(o.sp&&o.sp.store_name)}</b><span class="bd">${o.status}</span></div><div class="mt" style="margin:4px 0 8px">${o.order_items.map(i=>i.qty+"x "+esc(i.name)).join(", ")} · ${rp(o.total)} · ${o.mode}</div><button class="btn s" data-a="chat" data-s="${jual?o.buyer:o.seller}">💬 Chat</button><button class="btn s o" data-a="wa" data-i="${o.id}">WhatsApp</button>${!jual&&o.status==="selesai"?(S.myrev[o.id]?'<span class="bd">Sudah diulas</span>':`<button class="btn s" data-a="rate" data-i="${o.id}" data-s="${o.seller}">Beri ulasan</button>`):""}${jual&&NX[o.status]?`<button class="btn s" data-a="adv" data-i="${o.id}" data-s="${NX[o.status]}">Tandai ${NX[o.status]}</button>`:""}<div class="mt" style="margin-top:6px">${jual?"Pesanan masuk":"Pesanan Anda"}</div></div>`}).join(""):'<div class="empty" style="padding:30px">Belum ada pesanan.</div>');
 }
 function vStore(){
  if(!S.prof.store_name)return `<div class="hd"><b>Buka toko</b></div><div class="card" style="margin-top:14px"><p>Beri nama toko atau usaha Anda untuk mulai berjualan.</p><input class="f" id="sn" placeholder="Contoh: Dapur Bu Sari"><button class="btn" data-a="mkstore">Buka toko</button></div>`;
@@ -174,12 +236,16 @@ function sheetHtml(){
  const s=S.sheet;if(!s)return "";let h='<div class="ov" data-a="close"><div class="sh" data-stop="1">';
  if(s.t==="d"){const p=S.pm[s.i],f=p.profiles||{},own=!!S.sess&&p.seller===S.sess.user.id;
   h+=`<div class="dimg">${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<span>${p.kind==="jasa"?"🔧":"🛍️"}</span>`}<button class="x" data-a="close">✕</button></div><div class="dbody"><div class="pp" style="font-size:24px;margin:0">${rp(p.price)}<small>/${esc(p.unit)}</small></div><h2 style="margin:4px 0 8px;font-size:19px">${esc(p.name)}</h2><div class="tags"><span>⭐ ${f.rating_count?f.rating_avg:"Baru"}</span><span>🛍️ ${p.sold||0} terjual</span>${f.house?`<span>📍 ${esc(f.house)}</span>`:""}</div><div class="sellr"><div class="av">${esc((f.store_name||"?").charAt(0).toUpperCase())}</div><div><b>${esc(f.store_name)}</b><div class="mt">${f.house?"Tetangga di blok "+esc(String(f.house).split("-")[0]):"Penjual warga"}</div></div></div><h3 style="margin:14px 0 4px;font-size:14px">Deskripsi</h3><p style="margin:0;white-space:pre-wrap">${esc(p.description||"Tidak ada deskripsi.")}</p><h3 style="margin:16px 0 0;font-size:14px">Ulasan</h3>${revHtml(f)}</div>`+
-  (!S.sess?'<div class="buy"><button class="btn" style="margin:0;flex:1" data-a="gologin">Masuk untuk membeli (khusus warga)</button></div>':own?'<div class="buy"><span class="mt">Ini dagangan Anda sendiri. Ubah lewat tombol Edit di tab Toko Saya.</span></div>':`<div class="buy"><div class="qt"><button data-a="dq" data-d="-1">−</button><b>${S.dq}</b><button data-a="dq" data-d="1">+</button></div><button class="btn" style="margin:0;flex:1" data-a="add" data-i="${p.id}">${p.kind==="jasa"?"Booking":"Tambah"} · ${rp(p.price*S.dq)}</button></div>`);
+  (!S.sess?'<div class="buy"><button class="btn" style="margin:0;flex:1" data-a="gologin">Masuk untuk membeli (khusus warga)</button></div>':own?'<div class="buy"><span class="mt">Ini dagangan Anda sendiri. Ubah lewat tombol Edit di tab Toko Saya.</span></div>':`<div class="buy"><button class="btn o" style="margin:0;width:50px;flex:none" data-a="chat" data-s="${p.seller}" data-p="${p.id}" aria-label="Chat penjual">💬</button><div class="qt"><button data-a="dq" data-d="-1">−</button><b>${S.dq}</b><button data-a="dq" data-d="1">+</button></div><button class="btn" style="margin:0;flex:1" data-a="add" data-i="${p.id}">${p.kind==="jasa"?"Booking":"Tambah"} · ${rp(p.price*S.dq)}</button></div>`);
  }else if(s.t==="c"){
   h+='<h2 style="margin:0 0 6px">Keranjang</h2>'+Object.keys(S.cart).map(k=>{const c=S.cart[k];return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><div><b>${esc(c.p.name)}</b><div class="mt">${rp(c.p.price)}</div></div><div class="qt"><button data-a="cq" data-i="${k}" data-d="-1">−</button><b>${c.q}</b><button data-a="cq" data-i="${k}" data-d="1">+</button></div></div>`}).join("")+
   `<div class="sg"><button class="${S.mode==="antar"?"on":""}" data-a="mode" data-m="antar">🛵 Antar</button><button class="${S.mode==="ambil"?"on":""}" data-a="mode" data-m="ambil">🏠 Ambil sendiri</button></div><div class="row"><b>Total</b><b style="font-size:18px">${rp(sub())}</b></div><p class="mt">Pembayaran langsung ke penjual (tunai atau transfer). Dari beberapa toko akan dibuat pesanan terpisah.</p><button class="btn" style="background:var(--or)" data-a="order">Pesan sekarang</button>`;
  }else if(s.t==="e"){const p=S.mine.find(x=>x.id===s.i)||{};
   h+=`<h2 style="margin:0 0 6px">Edit produk</h2><label class="mt">Nama</label><input class="f" id="ep" value="${esc(p.name)}"><label class="mt">Harga (Rp)</label><input class="f" id="eh" type="number" inputmode="numeric" value="${esc(p.price)}"><label class="mt">Satuan</label><input class="f" id="eu" value="${esc(p.unit)}"><label class="mt">Jenis</label><select class="f" id="ek"><option value="produk"${p.kind==="produk"?" selected":""}>Produk</option><option value="jasa"${p.kind==="jasa"?" selected":""}>Jasa</option></select><label class="mt">Kategori</label><select class="f" id="ec">${["Makanan","Minuman","Camilan","Kebutuhan"].map(c=>`<option${p.category===c?" selected":""}>${c}</option>`).join("")}</select><label class="mt">Deskripsi</label><textarea class="f" id="ed" rows="3">${esc(p.description||"")}</textarea>${p.photo?`<div class="mt">Foto saat ini:</div><img src="${esc(p.photo)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px">`:""}<label class="mt" style="display:block;margin-top:8px">Ganti foto (opsional)</label><input class="f" id="ef" type="file" accept="image/*"><button class="btn" data-a="saveedit" data-i="${p.id}">Simpan perubahan</button><button class="btn o" data-a="close">Batal</button>`;
+ }else if(s.t==="m"){
+  h+=`<div class="row" style="margin-bottom:6px"><h2 style="margin:0;font-size:17px">💬 ${esc(s.n)}</h2><button class="x2" data-a="close">✕</button></div>${s.pid&&S.pm[s.pid]?`<div class="mt" style="margin-bottom:6px">📦 Menanyakan: <b>${esc(S.pm[s.pid].name)}</b></div>`:""}<div id="msgs" class="msgs">${msgsHtml()}</div><div class="cbar"><input class="f" id="mi" maxlength="1000" placeholder="Tulis pesan..." style="margin:0" autocomplete="off"><button class="btn s" style="margin:0" id="sendb" data-a="send">Kirim</button></div>`;
+ }else if(s.t==="i"){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  h+='<h2 style="margin:0 0 8px">Pasang aplikasi</h2>'+(ios?'<ol style="padding-left:20px;line-height:1.9"><li>Buka alamat ini di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bagian bawah layar.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li></ol>':'<ol style="padding-left:20px;line-height:1.9"><li>Ketuk menu <b>⋮</b> (titik tiga) di pojok kanan atas browser.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b>.</li></ol>')+'<button class="btn" data-a="close">Mengerti</button>';
  }else if(s.t==="n"){
   h+='<h2 style="margin:0 0 6px">Notifikasi</h2>'+(!S.push&&pushOK()?'<button class="btn o" data-a="perm">Aktifkan notifikasi pop-up di perangkat ini</button>':"")+(S.notifs.length?S.notifs.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>${esc(n.title)}</b><div class="mt">${esc(n.body||"")} · ${new Date(n.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>`).join(""):'<p class="mt">Belum ada notifikasi.</p>');
  }else if(s.t==="r"){
@@ -192,10 +258,10 @@ function draw(){
  if(S.view==="auth"){a.innerHTML=vAuth();n.innerHTML="";$("bar").innerHTML="";$("sheet").innerHTML="";$("bell").innerHTML="";return}
  if(S.view==="claim"){a.innerHTML=vClaim();n.innerHTML="";$("bell").innerHTML="";return}
  const t=S.tab;
- a.innerHTML=t==="orders"?vOrders():t==="store"?vStore():t==="admin"?vAdmin():vHome();
- const tabs=S.sess?[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["orders","🧾","Pesanan"],["store","🏪","Toko Saya"]]:[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["login","🔑","Masuk"]];
+ a.innerHTML=t==="orders"?vOrders():t==="chat"?vChat():t==="store"?vStore():t==="admin"?vAdmin():vHome();
+ const tabs=S.sess?[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["orders","🧾","Pesanan"],["chat","💬","Chat"],["store","🏪","Toko Saya"]]:[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["login","🔑","Masuk"]];
  if(S.prof&&S.prof.role==="admin")tabs.push(["admin","🛡️","Admin"]);
- n.innerHTML="<div>"+tabs.map(x=>`<button class="${t===x[0]?"on":""}" data-a="tab" data-t="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`).join("")+"</div>";
+ n.innerHTML="<div>"+tabs.map(x=>`<button class="${t===x[0]?"on":""}" data-a="tab" data-t="${x[0]}"><b>${x[1]}${x[0]==="chat"&&unreadN()?`<i class="nb">${unreadN()}</i>`:""}</b>${x[2]}</button>`).join("")+"</div>";
  $("bell").innerHTML=!S.sess?"":`<button data-a="bell">🔔${S.unread?`<i>${S.unread}</i>`:""}</button>`;
  $("bar").innerHTML=cnt()&&(t==="home"||t==="jasa")?`<div class="bar"><button data-a="cart"><span>🛒 ${cnt()} item</span><span>${rp(sub())} · Lihat keranjang</span></button></div>`:"";
  $("sheet").innerHTML=sheetHtml();
@@ -220,10 +286,23 @@ document.addEventListener("click",async ev=>{
  if(a==="open"){S.sheet={t:"d",i:+d.i};S.dq=1;S.rev=[];draw();const {data}=await sb.from("reviews").select(S.sess?"rating,comment,bp:profiles!reviews_buyer_fkey(name)":"rating,comment").eq("seller",S.pm[d.i].seller).order("created_at",{ascending:false}).limit(5);S.rev=data||[]}
  else if(a==="bell"){S.sheet={t:"n"};draw();const ids=S.notifs.filter(n=>!n.read).map(n=>n.id);if(ids.length){await sb.from("notifications").update({read:true}).in("id",ids);S.notifs.forEach(n=>n.read=true);S.unread=0}}
  else if(a==="perm"){await enablePush()}
+ else if(a==="pg"){
+  if(ip){ip.prompt();const r=await ip.userChoice;ip=null;if(r.outcome==="accepted"){try{localStorage.setItem("instX",String(Date.now()+31536e7))}catch(x){}drawPasang('<div style="font-size:56px">✅</div><h2 style="margin:8px 0">Berhasil dipasang!</h2><p>Buka <b>Pasar Tetangga</b> dari ikon di layar utama HP Anda.</p>')}}
+  else{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);drawPasang(ios?'<ol><li>Buka alamat ini di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li></ol>':'<ol><li>Ketuk menu <b>⋮</b> (titik tiga) di pojok kanan atas browser.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b>.</li></ol><p style="font-size:13px;opacity:.85">Kalau sudah terpasang, cari ikon Pasar Tetangga di layar utama.</p>')}
+  return}
+ else if(a==="pgx"){$("pasang").dataset.off="1";$("pasang").innerHTML="";return}
+ else if(a==="inst"){if(ip){ip.prompt();const r=await ip.userChoice;ip=null;if(r.outcome==="accepted"){try{localStorage.setItem("instX",String(Date.now()+31536e7))}catch(x){}}}else S.sheet={t:"i"}}
+ else if(a==="instx"){try{localStorage.setItem("instX",String(Date.now()))}catch(x){}}
  else if(a==="rate"){S.rstar=5;S.rc="";S.sheet={t:"r",o:+d.i,s:d.s}}
  else if(a==="star"){S.rc=v("rc");S.rstar=+d.n}
  else if(a==="sendrv"){const {error}=await sb.from("reviews").insert({order_id:+d.i,seller:d.s,rating:S.rstar,comment:v("rc")||null});if(err(error))return;S.myrev[d.i]=true;S.sheet=null;toast("Terima kasih!","Ulasan Anda terkirim.")}
- else if(a==="close")S.sheet=null;
+ else if(a==="chat"){await openChat(d.s,d.p?+d.p:null);return}
+ else if(a==="chatc"){const c=S.convs.find(x=>x.id===+d.i);if(c)await showChat(c);return}
+ else if(a==="send"){const i=$("mi"),t=i.value.trim();if(!t)return;i.value="";
+  const {data,error}=await sb.from("messages").insert({conv_id:S.sheet.c,body:t,product_id:S.sheet.pid||null}).select().single();
+  if(err(error)){i.value=t;return}
+  S.sheet.pid=null;if(!S.msgs.some(m=>m.id===data.id))S.msgs.push(data);paintMsgs();return}
+ else if(a==="close"){S.sheet=null;if(cch){sb.removeChannel(cch);cch=null}if(S.tab==="chat")await loadConvs()}
  else if(a==="dq")S.dq=Math.max(1,S.dq+ +d.d);
  else if(a==="add"){if(!S.sess){S.wantAuth=true;S.sheet=null;S.view="auth";return draw()}const p=S.pm[d.i],c=S.cart[d.i]||{p,q:0};c.q+=S.dq;S.cart[d.i]=c;S.sheet=null}
  else if(a==="cart")S.sheet={t:"c"};
@@ -255,6 +334,8 @@ document.addEventListener("click",async ev=>{
  }catch(x){err(x)}
  draw();
 });
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+drawPasang();
 boot();
 </script>
 </body>
