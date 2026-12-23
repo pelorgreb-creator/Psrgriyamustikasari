@@ -78,6 +78,9 @@ nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-wei
 .dimg{height:auto;max-height:60vh;display:block;background:var(--bg)}
 .dimg img{position:static;width:100%;height:auto;max-height:60vh;object-fit:contain;display:block}
 .dimg.ph{height:200px;display:grid}
+.sg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.sg2>div{background:var(--bg);border-radius:12px;padding:10px}
+.sg2 b{display:block;font-size:16px}
 </style>
 </head>
 <body>
@@ -123,7 +126,7 @@ async function load(reset){
  data.forEach(p=>S.pm[p.id]=p);S.prods=S.prods.concat(data);S.more=data.length===24;
 }
 async function loadOrders(){
- const {data,error}=await sb.from("orders").select("*,order_items(*),bp:profiles!orders_buyer_fkey(name,house,rt,no_rumah),sp:profiles!orders_seller_fkey(store_name)").order("created_at",{ascending:false}).limit(50);
+ const {data,error}=await sb.from("orders").select("*,order_items(*),bp:profiles!orders_buyer_fkey(name,house,rt,no_rumah),sp:profiles!orders_seller_fkey(store_name)").order("created_at",{ascending:false}).limit(500);
  if(!err(error)){S.orders=data;const r=await sb.from("reviews").select("order_id").eq("buyer",S.sess.user.id);S.myrev={};(r.data||[]).forEach(x=>S.myrev[x.order_id]=true)}
 }
 async function loadMine(){
@@ -225,9 +228,26 @@ function vHome(){
 }
 const alamat=b=>!b?"":(b.no_rumah?"No "+esc(b.no_rumah)+", RT "+esc(b.rt||"-")+" · "+esc(b.house):esc(b.house||""));
 const NX={baru:"diproses",diproses:"selesai"};
+const ld=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+function rangeSet(r){const t=new Date();S.fr=r;
+ if(r==="hari")S.f1=S.f2=ld(t);
+ else if(r==="7"){const a=new Date(t);a.setDate(a.getDate()-6);S.f1=ld(a);S.f2=ld(t)}
+ else if(r==="bulan"){S.f1=ld(new Date(t.getFullYear(),t.getMonth(),1));S.f2=ld(t)}
+ else{S.f1="";S.f2=""}}
+function vSales(){
+ const me=S.sess.user.id,inR=o=>(!S.f1||ld(o.created_at)>=S.f1)&&(!S.f2||ld(o.created_at)<=S.f2);
+ const mine=S.orders.filter(o=>o.seller===me&&inR(o)),done=mine.filter(o=>o.status==="selesai"),run=mine.filter(o=>o.status!=="selesai");
+ const sum=a=>a.reduce((x,o)=>x+o.total,0);
+ const qty=done.reduce((x,o)=>x+o.order_items.reduce((y,i)=>y+i.qty,0),0);
+ const per={};done.forEach(o=>o.order_items.forEach(i=>{const k=per[i.name]=per[i.name]||{q:0,r:0};k.q+=i.qty;k.r+=i.qty*i.price}));
+ const top=Object.entries(per).sort((a,b)=>b[1].r-a[1].r).slice(0,5);
+ return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:15px">📊 Hasil penjualan</h3><div class="chips" style="padding:0 0 8px">${[["hari","Hari ini"],["7","7 hari"],["bulan","Bulan ini"],["semua","Semua"]].map(x=>`<button class="chip ${S.fr===x[0]?"on":""}" data-a="rng" data-r="${x[0]}">${x[1]}</button>`).join("")}</div><div class="row" style="gap:8px"><div style="flex:1"><label class="mt">Dari</label><input class="f" type="date" id="d1" value="${S.f1}"></div><div style="flex:1"><label class="mt">Sampai</label><input class="f" type="date" id="d2" value="${S.f2}"></div></div><div class="sg2"><div style="grid-column:1/3;background:var(--acs)"><span class="mt">Total penjualan (pesanan selesai)</span><b style="font-size:22px;color:var(--ac)">${rp(sum(done))}</b></div><div><span class="mt">Pesanan selesai</span><b>${done.length}</b></div><div><span class="mt">Barang terjual</span><b>${qty}</b></div><div><span class="mt">Rata-rata per pesanan</span><b>${rp(done.length?Math.round(sum(done)/done.length):0)}</b></div><div><span class="mt">Masih berjalan (${run.length})</span><b>${rp(sum(run))}</b></div></div>`+
+ (top.length?`<h4 style="margin:12px 0 4px;font-size:13px">Produk terlaris</h4>`+top.map(x=>`<div class="row mt" style="padding:3px 0"><span>${esc(x[0])} × ${x[1].q}</span><b style="color:var(--tx)">${rp(x[1].r)}</b></div>`).join(""):'<div class="mt" style="margin-top:10px">Belum ada pesanan selesai pada rentang tanggal ini.</div>')+
+ `<div class="mt" style="margin-top:8px">Hanya pesanan berstatus selesai yang dihitung sebagai penjualan.</div></div>`;
+}
 function vOrders(){
  const me=S.sess.user.id;
- return `<div class="hd"><b>Pesanan</b></div><div style="height:12px"></div>`+(S.orders.length?S.orders.map(o=>{
+ return `<div class="hd"><b>Pesanan</b></div><div style="height:12px"></div>`+(S.prof&&S.prof.store_name?vSales():"")+(S.orders.length?S.orders.map(o=>{
   const jual=o.seller===me;
   return `<div class="card"><div class="row"><b>#${o.id} · ${jual?esc(o.bp&&o.bp.name)+" ("+alamat(o.bp)+")":esc(o.sp&&o.sp.store_name)}</b><span class="bd">${o.status}</span></div><div class="mt" style="margin:4px 0 8px">${o.order_items.map(i=>i.qty+"x "+esc(i.name)).join(", ")} · ${rp(o.total)} · ${o.mode}</div><button class="btn s" data-a="chat" data-s="${jual?o.buyer:o.seller}">💬 Chat</button><button class="btn s o" data-a="wa" data-i="${o.id}">WhatsApp</button>${!jual&&o.status==="selesai"?(S.myrev[o.id]?'<span class="bd">Sudah diulas</span>':`<button class="btn s" data-a="rate" data-i="${o.id}" data-s="${o.seller}">Beri ulasan</button>`):""}${jual&&NX[o.status]?`<button class="btn s" data-a="adv" data-i="${o.id}" data-s="${NX[o.status]}">Tandai ${NX[o.status]}</button>`:""}<div class="mt" style="margin-top:6px">${jual?"Pesanan masuk":"Pesanan Anda"}</div></div>`}).join(""):'<div class="empty" style="padding:30px">Belum ada pesanan.</div>');
 }
@@ -275,7 +295,7 @@ function draw(){
  $("sheet").innerHTML=sheetHtml();
 }
 function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(r,"image/jpeg",.8)};i.src=URL.createObjectURL(f)})}
-document.addEventListener("change",async e=>{if(e.target.id==="q"){S.q=e.target.value.trim();await load(true);draw()}});
+document.addEventListener("change",async e=>{if(e.target.id==="q"){S.q=e.target.value.trim();await load(true);draw()}else if(e.target.id==="d1"||e.target.id==="d2"){S[e.target.id==="d1"?"f1":"f2"]=e.target.value;S.fr="";draw()}});
 document.addEventListener("click",async ev=>{
  const t=ev.target.closest("[data-a]");if(!t)return;
  if(t.dataset.a==="close"&&ev.target.closest("[data-stop]")&&!ev.target.closest("button"))return;
@@ -304,6 +324,7 @@ document.addEventListener("click",async ev=>{
  else if(a==="rate"){S.rstar=5;S.rc="";S.sheet={t:"r",o:+d.i,s:d.s}}
  else if(a==="star"){S.rc=v("rc");S.rstar=+d.n}
  else if(a==="sendrv"){const {error}=await sb.from("reviews").insert({order_id:+d.i,seller:d.s,rating:S.rstar,comment:v("rc")||null});if(err(error))return;S.myrev[d.i]=true;S.sheet=null;toast("Terima kasih!","Ulasan Anda terkirim.")}
+ else if(a==="rng"){rangeSet(d.r)}
  else if(a==="chat"){await openChat(d.s,d.p?+d.p:null);return}
  else if(a==="chatc"){const c=S.convs.find(x=>x.id===+d.i);if(c)await showChat(c);return}
  else if(a==="send"){const i=$("mi"),t=i.value.trim();if(!t)return;i.value="";
@@ -343,6 +364,7 @@ document.addEventListener("click",async ev=>{
  draw();
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+rangeSet("bulan");
 drawPasang();
 boot();
 </script>
