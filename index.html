@@ -153,7 +153,8 @@ nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-wei
 .pd .pdbuy .btn{padding:8px;min-height:42px;font-size:14px;border-radius:12px}
 .pd .pdbuy svg{width:18px;height:18px}
 .pd .pdq{margin-top:0}
-.pdrec .grid{padding:0;gap:10px}
+.pdrec{margin:0 -6px}.pdrec .pdh{padding:0 6px}.pdrec .mas{padding:0}
+.ps.lok{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pd.kr{--bg:#f4f5f7;--acs:#fdeaea;background:var(--bg)}
 .khead{background:linear-gradient(135deg,#d7141a,#9e0b10);color:#fff;display:flex;align-items:center;gap:14px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 18px;border-radius:0 0 22px 22px;flex:none}
 .khead button{border:0;background:none;color:#fff;padding:4px;cursor:pointer;display:flex}
@@ -403,7 +404,7 @@ async function initNotif(){
 }
 function toast(t,b){const e=$("toast");e.innerHTML="<b>"+esc(t)+"</b><div class='mt'>"+esc(b||"")+"</div>";e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",5000)}
 function revHtml(f){return `<div style="margin:6px 0 10px"><b>${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" "+L("ulasan","reviews")+")":L("Belum ada ulasan","No reviews yet")}</b>`+S.rev.map(r=>`<div style="padding:6px 0;border-top:1px solid var(--bd)"><span style="color:#f5b301">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span> <span class="mt">${esc((r.bp&&r.bp.name)||L("Warga","Resident"))}</span>${r.comment?`<div>${esc(r.comment)}</div>`:""}</div>`).join("")+"</div>"}
-function card(p){const s=p.profiles||{};return `<div class="pc" data-a="open" data-i="${p.id}"><div class="im${p.photo?"":" ph"}">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:(p.kind==="jasa"?"🔧":"🛍️")}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">${rp(p.price)}<small>/${esc(p.unit)}</small></div><div class="ps">${s.rating_count?"⭐ "+s.rating_avg+" · ":""}${p.sold||0} ${L("terjual","sold")}</div><div class="ps">📍 ${esc(s.store_name)}${s.house?" · "+esc(s.house):""}</div></div></div>`}
+function card(p){const s=p.profiles||{};return `<div class="pc" data-a="open" data-i="${p.id}"><div class="im${p.photo?"":" ph"}">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:(p.kind==="jasa"?"🔧":"🛍️")}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">${rp(p.price)}<small>/${esc(p.unit)}</small></div><div class="ps">${s.rating_count?"⭐ "+s.rating_avg+" · ":""}${p.sold||0} ${L("terjual","sold")}</div><div class="ps lok">🏪 ${esc(s.store_name)}</div>${s.house?`<div class="ps lok">📍 ${esc(s.house)}</div>`:""}</div></div>`}
 function vAuth(){return `<div class="au">${langSw()}<h1>Pasar Tetangga</h1><p class="mt">${L("Marketplace UMKM warga perumahan","Marketplace for neighbourhood businesses")}</p><input class="f" id="em" type="email" placeholder="Email"><input class="f" id="pw" type="password" placeholder="${L("Kata sandi (min. 6 karakter)","Password (min. 6 characters)")}"><button class="btn" data-a="${S.signup?"signup":"login"}">${S.signup?L("Daftar","Sign up"):L("Masuk","Sign in")}</button><p class="mt" style="text-align:center"><a href="#" data-a="sw" style="color:var(--ac)">${S.signup?L("Sudah punya akun? Masuk","Have an account? Sign in"):L("Belum punya akun? Daftar","No account? Sign up")}</a></p><p class="mt" style="text-align:center"><a href="#" data-a="guest" style="color:var(--ac)">← ${L("Lihat sebagai tamu","Browse as guest")}</a></p></div>`}
 function vClaim(){return `<div class="au">${langSw()}<h1>${L("Satu langkah lagi","One more step")}</h1><p class="mt">${L("Masukkan kode undangan rumah dari pengurus.","Enter the house invite code from your admin.")}</p><input class="f" id="nm" placeholder="${L("Nama lengkap","Full name")}"><input class="f" id="wa" type="tel" placeholder="${L("Nomor WhatsApp (08xx)","WhatsApp number (08xx)")}"><input class="f" id="nr" placeholder="${L("Nomor rumah (contoh: 12)","House number (e.g. 12)")}" maxlength="12"><input class="f" id="rt" inputmode="numeric" placeholder="${L("RT (contoh: 03)","RT (e.g. 03)")}" maxlength="6"><input class="f" id="kd" placeholder="${L("Kode undangan","Invite code")}" style="text-transform:uppercase"><button class="btn" data-a="claim">${L("Verifikasi rumah","Verify house")}</button><p class="mt" style="text-align:center"><a href="#" data-a="out" style="color:var(--ac)">${L("Keluar","Sign out")}</a></p></div>`}
  function vHome(){
@@ -489,7 +490,7 @@ const isFav=i=>favs().includes(i);
 function recHtml(p){
  const skor=x=>(x.seller===p.seller?2:0)+(x.kind===p.kind?1:0);
  const l=(S.prods||[]).filter(x=>x.id!==p.id).sort((a,b)=>skor(b)-skor(a)).slice(0,6);
- return l.length?`<div class="pdrec"><div class="pdh">${L("Mungkin Anda juga suka","You may also like")}</div><div class="grid">${l.map(card).join("")}</div></div>`:"";
+ return l.length?`<div class="pdrec"><div class="pdh">${L("Mungkin Anda juga suka","You may also like")}</div><div class="mas">${[0,1].map(k=>`<div class="mc">${l.filter((x,i)=>i%2===k).map(card).join("")}</div>`).join("")}</div></div>`:"";
 }
 function sheetHtml(){
  const s=S.sheet;if(!s)return "";
