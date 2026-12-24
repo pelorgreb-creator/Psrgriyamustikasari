@@ -507,7 +507,7 @@ function sheetHtml(){
   ${p.description?`<div class="pdh">${L("Deskripsi","Description")}</div><div style="white-space:pre-wrap;color:var(--mu)">${esc(p.description)}</div>`:""}
   ${recHtml(p)}
   </div></div>
-  <div class="pdbuy"><button class="btn white" data-a="add" data-i="${p.id}">${ic("cart",22)}<span>${L("Keranjang","Cart")}</span></button><button class="btn" data-a="buynow" data-i="${p.id}">${L("Beli Sekarang","Buy Now")}</button></div></div></div>`;
+  ${own?"":`<div class="pdbuy"><button class="btn white" data-a="add" data-i="${p.id}">${ic("cart",22)}<span>${L("Keranjang","Cart")}</span></button><button class="btn" data-a="buynow" data-i="${p.id}">${L("Beli Sekarang","Buy Now")}</button></div>`}</div></div>`;
  }else if(s.t==="c"){
   const groups={};
   Object.entries(S.cart).forEach(([k,c])=>{(groups[c.p.seller]=groups[c.p.seller]||[]).push([k,c])});
