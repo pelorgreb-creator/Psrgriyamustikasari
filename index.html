@@ -290,7 +290,7 @@ async function tabLoad(){
  if(S.tab==="home"||S.tab==="jasa")await load(true);
  else if(S.tab==="orders")await loadOrders();
  else if(S.tab==="chat")await loadConvs();
- else if(S.tab==="store")await loadMine();
+ else if(S.tab==="store")await Promise.all([loadMine(),loadOrders()]);
  else if(S.tab==="admin")await loadAdmin();
  draw();
 }
@@ -441,6 +441,7 @@ function vShop(){
  <h2>${L("Semua produk","All products")}</h2>
  ${list.length?mas(items):`<div class="mt" style="text-align:center;padding:30px">${L("Toko ini belum punya produk aktif.","This shop has no active products yet.")}</div>`}`;
 }
+const hariLokal=t=>{const x=new Date(t);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
 function rangeSet(r){
  S.fr=r;const now=new Date();let a=new Date(now),b=new Date(now);
  if(r==="hari")a.setHours(0,0,0,0);
@@ -453,7 +454,7 @@ function rangeSet(r){
 function vStore(){
  if(!S.prof.store_name)return `<div class="hd"><b>${L("Toko Saya","My Shop")}</b></div><div style="height:14px"></div><div class="card"><b>${L("Buka toko","Open a shop")}</b><p class="mt">${L("Semua warga bisa jualan. Tentukan nama toko Anda.","Every resident can sell. Choose your shop name.")}</p><input class="f" id="sn" placeholder="${L("Nama toko (contoh: Dapur Bu Sari)","Shop name (e.g. Sari's Kitchen)")}"><button class="btn" data-a="mkstore">${L("Buka toko","Open a shop")}</button></div>`;
  const me=S.sess.user.id;
- const done=S.orders.filter(o=>o.seller===me&&o.status==="selesai"&&String(o.created_at).slice(0,10)>=S.f1&&String(o.created_at).slice(0,10)<=S.f2);
+ const done=S.orders.filter(o=>o.seller===me&&o.status==="selesai"&&hariLokal(o.created_at)>=S.f1&&hariLokal(o.created_at)<=S.f2);
  const om=done.reduce((a,o)=>a+o.total,0),pc=done.reduce((a,o)=>a+(o.order_items||[]).reduce((x,i)=>x+i.qty,0),0);
  const rng=[["hari",L("Hari ini","Today")],["minggu",L("Minggu ini","This week")],["bulan",L("Bulan ini","This month")],["lalu",L("Bulan lalu","Last month")]];
  return `<div class="hd"><b>${esc(S.prof.store_name)}</b><div style="font-size:12px;opacity:.85">${esc(S.prof.house)}</div></div>
