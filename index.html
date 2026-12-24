@@ -164,6 +164,11 @@ nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-wei
 .kc .mode2 .mt{display:block}
 .kinfo{display:inline-block;background:var(--acs);color:var(--ac);border-radius:10px;padding:8px 12px;font-size:12px;margin-top:10px}
 .pc{border:1.5px solid var(--ac)}
+.otot{border-top:1px solid var(--bd);margin-top:10px;padding-top:10px}.otot b{font-size:17px}
+.oact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.oact .btn{margin:0;padding:11px 8px;font-size:14px}
+.oact .lebar,.oact .btn:nth-child(3):last-child{grid-column:1/-1}
+.oact .tolak{background:var(--card);border:1.5px solid var(--ac)}
 </style>
 </head>
 <body>
@@ -360,7 +365,7 @@ const ST={baru:"Menunggu",proses:"Diproses",antar:"Diantar",selesai:"Selesai",ba
 const NX={baru:["proses","Terima & proses"],proses:["antar","Sudah diantar / siap ambil"],antar:["selesai","Tandai selesai"]};
 function vOrders(){
  const me=S.sess.user.id;
- const sec=(t,l,buy)=>`<h2>${t}</h2>`+(l.length?l.map(o=>{const items=o.order_items||[];const nx=!buy&&NX[o.status];const who=buy?(o.sp&&o.sp.store_name):((o.bp&&o.bp.name)+" · "+((o.bp&&o.bp.house)||"")+(o.bp&&o.bp.rt?" RT "+o.bp.rt:"")+(o.bp&&o.bp.no_rumah?" No. "+o.bp.no_rumah:""));return `<div class="card"><div class="row"><b>#${o.id} · ${esc(who)}</b><span class="bd">${ST[o.status]}</span></div><div class="mt">${items.map(i=>i.qty+"× "+esc(i.name)).join(", ")}</div>${o.note?`<div style="margin:4px 0;white-space:pre-wrap">📝 ${esc(o.note)}</div>`:""}<div class="mt">${o.mode==="antar"?"🛵 Diantar":"🏃 Ambil sendiri"} · ${new Date(o.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><div class="row" style="margin-top:6px"><b>${rp(o.total)}</b><span><button class="btn s o" data-a="chat" data-s="${buy?o.seller:o.buyer}">💬 Chat</button><button class="btn s o" data-a="wa" data-i="${o.id}">WA</button>${nx?`<button class="btn s" data-a="adv" data-i="${o.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}${!buy&&o.status==="baru"?`<button class="btn s o" data-a="adv" data-i="${o.id}" data-s="batal">Tolak</button>`:""}${buy&&o.status==="baru"?`<button class="btn s o" data-a="adv" data-i="${o.id}" data-s="batal">Batalkan</button>`:""}${buy&&o.status==="selesai"&&!S.myrev[o.id]?`<button class="btn s" data-a="rate" data-i="${o.id}" data-s="${o.seller}">⭐ Beri ulasan</button>`:""}</span></div></div>`}).join(""):'<div class="mt" style="padding:0 16px">Belum ada.</div>');
+ const sec=(t,l,buy)=>`<h2>${t}</h2>`+(l.length?l.map(o=>{const items=o.order_items||[];const nx=!buy&&NX[o.status];const who=buy?(o.sp&&o.sp.store_name):((o.bp&&o.bp.name)+" · "+((o.bp&&o.bp.house)||"")+(o.bp&&o.bp.rt?" RT "+o.bp.rt:"")+(o.bp&&o.bp.no_rumah?" No. "+o.bp.no_rumah:""));return `<div class="card"><div class="row"><b>#${o.id} · ${esc(who)}</b><span class="bd">${ST[o.status]}</span></div><div class="mt">${items.map(i=>i.qty+"× "+esc(i.name)).join(", ")}</div>${o.note?`<div style="margin:4px 0;white-space:pre-wrap">📝 ${esc(o.note)}</div>`:""}<div class="mt">${o.mode==="antar"?"🛵 Diantar":"🏃 Ambil sendiri"} · ${new Date(o.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><div class="row otot"><span class="mt">Total</span><b>${rp(o.total)}</b></div><div class="oact"><button class="btn o" data-a="chat" data-s="${buy?o.seller:o.buyer}">💬 Chat</button><button class="btn o" data-a="wa" data-i="${o.id}">WA</button>${!buy&&o.status==="baru"?`<button class="btn o tolak" data-a="adv" data-i="${o.id}" data-s="batal">Tolak</button>`:""}${nx?`<button class="btn" data-a="adv" data-i="${o.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}${buy&&o.status==="baru"?`<button class="btn o lebar" data-a="adv" data-i="${o.id}" data-s="batal">Batalkan</button>`:""}${buy&&o.status==="selesai"&&!S.myrev[o.id]?`<button class="btn lebar" data-a="rate" data-i="${o.id}" data-s="${o.seller}">⭐ Beri ulasan</button>`:""}</div></div>`}).join(""):'<div class="mt" style="padding:0 16px">Belum ada.</div>');
  return `<div class="hd"><b>Pesanan</b></div>`+sec("Pesanan saya",S.orders.filter(o=>o.buyer===me),true)+sec("Pesanan masuk ke toko saya",S.orders.filter(o=>o.seller===me),false)+`<div style="padding:16px"><button class="btn o" data-a="out">Keluar (${esc(S.prof.name)})</button></div>`;
 }
 async function loadShop(seller){
@@ -557,7 +562,13 @@ document.addEventListener("click",async ev=>{
   Object.keys(S.cart).forEach(k=>{if(S.sel[k]!==false){delete S.cart[k];delete S.sel[k]}});
   S.cnote={};S.sheet={t:"x"};if(lost)alert("Pesanan terkirim, tetapi catatan belum ikut. Sampaikan lewat Chat, dan minta pengurus menambahkan kolom note di database.")}
  else if(a==="wa"){const r=await sb.rpc("order_contact",{oid:+d.i});if(err(r.error))return;if(!r.data)return alert("Nomor tidak tersedia.");let n=String(r.data).replace(/\D/g,"").replace(/^0/,"62");window.open("https://wa.me/"+n,"_blank");return}
- else if(a==="adv"){const r=await sb.from("orders").update({status:d.s}).eq("id",+d.i);if(err(r.error))return;return tabLoad()}
+ else if(a==="adv"){
+  if(d.s==="batal"&&!confirm("Batalkan pesanan ini?"))return;
+  t.disabled=true;
+  let r=await sb.rpc("ubah_status",{p_id:+d.i,p_status:d.s});
+  if(r.error&&r.error.code==="PGRST202"){r=await sb.from("orders").update({status:d.s}).eq("id",+d.i).select("id");if(!r.error&&!(r.data&&r.data.length))r={error:{message:"Status tidak bisa diubah karena izin database. Jalankan status.sql di Supabase."}}}
+  if(err(r.error)){t.disabled=false;return}
+  toast("Status diperbarui","Pesanan #"+d.i+": "+ST[d.s]);return tabLoad()}
  else if(a==="mkstore"){const n=v("sn");if(!n)return;const r=await sb.from("profiles").update({store_name:n}).eq("id",S.sess.user.id);if(err(r.error))return;S.prof.store_name=n;return tabLoad()}
  else if(a==="addp"){
   const n=v("np"),h=+v("nh");if(!n||!h)return alert("Isi nama dan harga.");
