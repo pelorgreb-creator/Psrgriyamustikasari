@@ -177,6 +177,47 @@ window.onunhandledrejection=function(e){document.body.insertAdjacentHTML("afterb
 <script>
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const S={view:"auth",signup:false,tab:"home",cat:"Semua",q:"",page:0,prods:[],pm:{},more:false,cart:{},mode:"antar",sheet:null,dq:1,sel:{},cnote:{},sess:null,prof:null,mine:[],orders:[],msgs:[],convs:[],houses:[],mod:[],notifs:[],unread:0,rev:[],myrev:{},rstar:5,rc:""};
+const KOSONG='{"items":{},"off":[],"cnote":{},"mode":"antar"}';
+let owner=null,synced=KOSONG,cartReady=false,cartT=null,pushing=Promise.resolve();
+try{const k=JSON.parse(localStorage.getItem("cart")||"{}");["cart","sel","cnote","mode"].forEach(x=>{if(k[x])S[x]=k[x]});owner=k.owner||null;synced=k.synced||KOSONG}catch(e){}
+function snap(){
+ const ids=Object.keys(S.cart).sort(),items={},cnote={};ids.forEach(i=>items[i]=S.cart[i].q);
+ Object.keys(S.cnote).sort().forEach(k=>{if(S.cnote[k])cnote[k]=S.cnote[k]});
+ return JSON.stringify({items,off:ids.filter(i=>S.sel[i]===false),cnote,mode:S.mode});
+}
+const storeCart=()=>{try{localStorage.setItem("cart",JSON.stringify({cart:S.cart,sel:S.sel,cnote:S.cnote,mode:S.mode,owner,synced}))}catch(e){}};
+function saveCart(){storeCart();if(cartReady&&snap()!==synced){clearTimeout(cartT);cartT=setTimeout(pushCart,500)}}
+function pushCart(){
+ clearTimeout(cartT);
+ pushing=pushing.then(async()=>{
+  if(!cartReady||!S.sess)return;const x=snap();if(x===synced)return;
+  const r=await sb.from("carts").upsert({user_id:S.sess.user.id,data:JSON.parse(x),updated_at:new Date().toISOString()});
+  if(!r.error){synced=x;storeCart()}
+ }).catch(()=>{});
+ return pushing;
+}
+function resetCart(){clearTimeout(cartT);cartReady=false;owner=null;synced=KOSONG;S.cart={};S.sel={};S.cnote={};S.mode="antar";storeCart()}
+async function syncCart(){
+ if(!S.sess)return;const uid=S.sess.user.id;
+ if(owner&&owner!==uid)resetCart();
+ owner=uid;await pushing;
+ const r=await sb.from("carts").select("data").eq("user_id",uid).maybeSingle();
+ if(!S.sess||S.sess.user.id!==uid)return;
+ const lokal=snap(),d=!r.error&&r.data&&r.data.data&&lokal===synced?r.data.data:JSON.parse(lokal);
+ const ids=Object.keys(d.items||{});let list=[];
+ if(ids.length){
+  const q=await sb.from("products").select("*,profiles(store_name,house,rating_avg,rating_count)").in("id",ids.map(Number)).eq("active",true);
+  if(q.error)return;list=q.data||[];
+ }
+ if(snap()!==lokal)return syncCart();
+ const cart={},sel={};
+ ids.forEach(i=>{const p=list.find(x=>String(x.id)===i);if(!p)return;S.pm[p.id]=p;cart[i]={p,q:d.items[i]};sel[i]=!(d.off||[]).includes(i)});
+ S.cart=cart;S.sel=sel;S.cnote=d.cnote||{};S.mode=d.mode||"antar";
+ cartReady=!r.error;
+ if(cartReady){if(r.data&&lokal===synced)synced=snap()}
+ if(!(S.sheet&&S.sheet.t==="m"))draw();else saveCart();
+}
+document.addEventListener("visibilitychange",()=>{if(!S.sess)return;if(document.visibilityState==="hidden")pushCart();else if(!/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName))syncCart()});
 const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
@@ -187,7 +228,7 @@ async function after(){
  if(!S.sess){S.prof=null;S.view=S.wantAuth?"auth":"app";if(["orders","chat","store","admin"].includes(S.tab))S.tab="home";return tabLoad()}
  S.wantAuth=false;
  const r=await sb.from("profiles").select("id,name,house,store_name,role").eq("id",S.sess.user.id).maybeSingle();
- S.prof=r.data;S.view=r.data?"app":"claim";if(r.data)await initNotif();await tabLoad();
+ S.prof=r.data;S.view=r.data?"app":"claim";if(r.data)await initNotif();await tabLoad();await syncCart();
 }
 async function tabLoad(){
  if(S.view!=="app")return draw();
@@ -434,6 +475,7 @@ function sheetHtml(){
  return `<div class="ov" data-a="close"><div class="sh" data-stop="1">${b}</div></div>`;
 }
  function draw(){
+ saveCart();
  const a=$("app"),n=$("nav");
  if(S.view==="auth"){a.innerHTML=vAuth();n.innerHTML="";$("bar").innerHTML="";$("sheet").innerHTML="";$("bell").innerHTML="";return}
  if(S.view==="claim"){a.innerHTML=vClaim();n.innerHTML="";$("bell").innerHTML="";return}
@@ -450,7 +492,7 @@ function sheetHtml(){
 }
 function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(r,"image/jpeg",.8)};i.src=URL.createObjectURL(f)})}
 document.addEventListener("change",async e=>{if(e.target.id==="q"){S.q=e.target.value.trim();await load(true);draw()}else if(e.target.id==="d1"||e.target.id==="d2"){S[e.target.id==="d1"?"f1":"f2"]=e.target.value;S.fr="";draw()}});
-document.addEventListener("input",e=>{if(e.target.id.startsWith("cn-"))S.cnote[e.target.id.slice(3)]=e.target.value});
+document.addEventListener("input",e=>{if(e.target.id.startsWith("cn-"))S.cnote[e.target.id.slice(3)]=e.target.value;saveCart()});
 document.addEventListener("click",async ev=>{
  const t=ev.target.closest("[data-a]");if(!t)return;
  if(t.dataset.a==="close"&&ev.target.closest("[data-stop]")&&!ev.target.closest("button"))return;
@@ -461,7 +503,7 @@ document.addEventListener("click",async ev=>{
  if(a==="guest"){S.wantAuth=false;return after()}
  if(a==="login"){const r=await sb.auth.signInWithPassword({email:v("em"),password:v("pw")});if(err(r.error))return;S.sess=r.data.session;return after()}
  if(a==="signup"){const r=await sb.auth.signUp({email:v("em"),password:v("pw")});if(err(r.error))return;if(!r.data.session)return alert("Cek email Anda untuk konfirmasi, lalu masuk.");S.sess=r.data.session;return after()}
- if(a==="out"){await dropPush();await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;S.cart={};S.sel={};return after()}
+ if(a==="out"){await pushCart();await dropPush();await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;resetCart();return after()}
  if(a==="claim"){if(!v("nm")||!v("nr")||!v("rt")||!v("kd"))return alert("Lengkapi nama, nomor rumah, RT, dan kode undangan.");const r=await sb.rpc("claim_house",{p_code:v("kd"),p_name:v("nm"),p_wa:v("wa"),p_rumah:v("nr"),p_rt:v("rt")});if(err(r.error))return;return after()}
  if(a==="tab"){if(d.t==="login"){S.wantAuth=true;S.view="auth";return draw()}S.tab=d.t;S.q="";S.cat="Semua";return tabLoad()}
  if(a==="cat"){if(d.c==="Jasa"){S.tab="jasa";S.cat="Semua"}else{S.tab="home";S.cat=d.c}await load(true);return draw()}
