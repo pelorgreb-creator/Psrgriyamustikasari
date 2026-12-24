@@ -505,7 +505,6 @@ function sheetHtml(){
   ${S.showRev?revHtml(f):""}
   <div class="pdsell" data-a="shop" data-s="${p.seller}"><div class="av">${ic("store",28)}</div><div style="flex:1;min-width:0"><b>${esc(f.store_name||L("Toko","Shop"))}</b> <span style="color:var(--ac)">${ic("check",15)}</span><div class="mt">📍 ${f.house?esc(f.house)+" • ":""}${L("Perumahan Tetangga","Neighbourhood")}</div></div>${own?"":`<button class="chatb" data-a="chat" data-s="${p.seller}" data-p="${p.id}">${ic("chat",18)} Chat</button>`}</div>
   ${p.description?`<div class="pdh">${L("Deskripsi","Description")}</div><div style="white-space:pre-wrap;color:var(--mu)">${esc(p.description)}</div>`:""}
-  <div class="pdq"><b>${L("Jumlah","Quantity")}</b><span class="qt"><button data-a="dq" data-d="-1" aria-label="Kurangi" ${S.dq<2?"disabled":""}>−</button><b>${S.dq}</b><button data-a="dq" data-d="1" aria-label="Tambah">+</button></span></div>
   ${recHtml(p)}
   </div></div>
   <div class="pdbuy"><button class="btn white" data-a="add" data-i="${p.id}">${ic("cart",22)}<span>${L("Keranjang","Cart")}</span></button><button class="btn" data-a="buynow" data-i="${p.id}">${L("Beli Sekarang","Buy Now")}</button></div></div></div>`;
