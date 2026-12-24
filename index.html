@@ -178,6 +178,37 @@ nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-wei
 .otab button.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:700}
 .otab span{display:block;position:relative;font-size:20px;margin-bottom:4px}
 .otab i{position:absolute;top:-4px;margin-left:-4px;background:var(--ac);color:#fff}
+@media (min-width:900px){
+body{padding-left:220px}
+.app{max-width:1280px;padding:0 24px 40px}
+.hd{border-radius:0 0 22px 22px;padding:20px 24px 24px}.hd .sbox{max-width:640px}
+nav{top:0;right:auto;width:220px;border-top:0;border-right:1px solid var(--bd)}
+nav div{flex-direction:column;gap:4px;padding:20px 12px}
+nav button{flex:none;display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;padding:12px 14px;border-radius:12px;cursor:pointer}
+nav button b{display:inline-block;width:28px}nav button.on{background:var(--acs)}
+#bell button{right:36px}#bell .cartb{right:84px}
+#toast{left:auto;right:140px;width:360px}
+.chips.fit{justify-content:flex-start}
+.ban{max-width:720px}
+.mas{gap:16px}.mc{gap:16px}
+.pc .im,.pc .im.ph{height:auto;aspect-ratio:1}.pc .im img{height:100%;max-height:none;object-fit:cover}
+.pc:hover{box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.app[data-t=orders]{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}
+.app[data-t=orders]>*{grid-column:1/-1}.app[data-t=orders]>.card{grid-column:auto;margin:0 0 16px;align-self:start}
+.app[data-t=orders]>.osw,.app[data-t=orders]>.otab{width:100%;max-width:640px;justify-self:center;margin:16px 0}
+.app[data-t=chat]>:not(.hd),.app[data-t=store]>:not(.hd),.app[data-t=admin]>:not(.hd){max-width:720px;margin-left:auto;margin-right:auto}
+.bar{left:auto;right:24px;bottom:24px;padding:0}.bar button{width:340px}
+.ov{align-items:center;padding:24px}
+.sh{border-radius:22px;max-height:90vh}
+.pd{max-width:980px;height:min(640px,100%);border-radius:22px;overflow:hidden}
+.pd .pdsc{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;overflow:hidden}
+.pdimg{aspect-ratio:auto;max-height:none;height:100%}
+.pdbody{margin:0;border-radius:0;overflow:auto;min-height:0}
+.pdbody>*{flex:none}
+.pdbuy{padding-left:calc(50% + 18px)}
+.pd.kr{max-width:640px;height:100%}.pd.kr .pdsc{display:flex;overflow:auto}.pd.kr .pdbuy{padding-left:18px}
+.khead{border-radius:0}
+}
 </style>
 </head>
 <body>
@@ -361,15 +392,18 @@ function vClaim(){return `<div class="au"><h1>Satu langkah lagi</h1><p class="mt
  function vHome(){
  const cats=["Semua","Makanan","Minuman","Sembako","Kebutuhan Rumah","Lainnya","Jasa"];
  const items=S.prods.map(card);
- const cols=[[],[]];items.forEach((x,i)=>cols[i%2].push(x));
+ 
  return `<div class="hd"><div class="tt"><b>Pasar Tetangga</b><div style="font-size:12px;opacity:.85">Belanja dari tetangga sendiri</div></div><div class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7480" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="q" type="search" placeholder="Cari produk, jasa, atau toko..." value="${esc(S.q)}"></div></div>
  <div class="chips ${S.q?"":"fit"}">${cats.map(c=>`<button class="chip ${!S.q&&S.cat===c&&S.tab==="home"?"on":""}" data-a="cat" data-c="${c}">${c}</button>`).join("")}</div>
  ${instCard()}
  ${S.q?"":`<div class="ban"><div><b>Belanja hemat dari tetangga</b><span>Produk segar, harga bersahabat, antar langsung ke rumah.</span></div><svg viewBox="0 0 160 120"><ellipse cx="82" cy="104" rx="56" ry="8" fill="rgba(0,0,0,.14)"/><circle cx="60" cy="34" r="17" fill="#fff"/><circle cx="54" cy="30" r="2.4" fill="#1a1f24"/><circle cx="66" cy="30" r="2.4" fill="#1a1f24"/><path d="M52 40q8 7 16 0" stroke="#1a1f24" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M34 104c0-24 12-38 26-38s26 14 26 38z" fill="#9e0b10"/><path d="M82 74l30-18" stroke="#9e0b10" stroke-width="13" stroke-linecap="round"/><circle cx="114" cy="54" r="8" fill="#fff"/><path d="M104 62h34l-5 34h-24z" fill="#fff"/><path d="M110 62a11 11 0 0 1 22 0" stroke="#fff" stroke-width="6" fill="none"/><path d="M112 78h18M112 86h18" stroke="#d7141a" stroke-width="4" stroke-linecap="round"/></svg></div>`}
  <h2>${S.tab==="jasa"?"Jasa warga":S.q?"Hasil pencarian":"Rekomendasi buat Anda"}</h2>
- ${S.prods.length?`<div class="mas"><div class="mc">${cols[0].join("")}</div><div class="mc">${cols[1].join("")}</div></div>`:'<div class="mt" style="text-align:center;padding:30px">Belum ada produk.</div>'}
+ ${S.prods.length?mas(items):'<div class="mt" style="text-align:center;padding:30px">Belum ada produk.</div>'}
  ${S.more?'<div style="padding:16px"><button class="btn o" data-a="more">Muat lebih banyak</button></div>':""}`;
 }
+const nkol=()=>innerWidth>=1350?5:innerWidth>=1100?4:innerWidth>=900?3:2;
+const mas=items=>{const c=Array.from({length:nkol()},()=>[]);items.forEach((x,i)=>c[i%c.length].push(x));return `<div class="mas">${c.map(k=>`<div class="mc">${k.join("")}</div>`).join("")}</div>`};
+let lk=nkol();addEventListener("resize",()=>{if(nkol()!==lk){lk=nkol();if(!(S.sheet&&S.sheet.t==="m")&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))draw()}});
 const ST={baru:"Menunggu",proses:"Dikemas",antar:"Diproses",selesai:"Selesai",batal:"Dibatalkan"};
 const NX={baru:["proses","Terima & proses"],proses:["antar","Sudah diantar / siap ambil"],antar:["selesai","Tandai selesai"]};
 function vOrders(){
@@ -392,12 +426,11 @@ async function loadShop(seller){
 }
 function vShop(){
  if(!S.shop)return '<div class="mt" style="text-align:center;padding:40px">Memuat toko...</div>';
- const f=S.shop.prof||{},list=S.shop.prods,items=list.map(card),cols=[[],[]];
- items.forEach((x,i)=>cols[i%2].push(x));
+ const f=S.shop.prof||{},list=S.shop.prods,items=list.map(card);
  return `<div class="hd"><button class="x2" style="color:#fff;font-size:22px;padding:0" data-a="shopback">←</button> <b>${esc(f.store_name||"Toko")}</b></div>
  <div class="card" style="margin-top:14px"><div class="row"><div class="av" style="width:50px;height:50px;font-size:20px">${esc((f.store_name||"T").charAt(0).toUpperCase())}</div><div style="flex:1"><b style="font-size:17px">${esc(f.store_name||"Toko")}</b><div class="mt">${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" ulasan)":"Belum ada ulasan"}${f.house?" · "+esc(f.house):""}</div><div class="mt">${list.length} produk</div></div>${S.sess&&S.shop.seller!==S.sess.user.id?`<button class="chatb" data-a="chat" data-s="${S.shop.seller}">💬 Chat</button>`:""}</div></div>
  <h2>Semua produk</h2>
- ${list.length?`<div class="mas"><div class="mc">${cols[0].join("")}</div><div class="mc">${cols[1].join("")}</div></div>`:'<div class="mt" style="text-align:center;padding:30px">Toko ini belum punya produk aktif.</div>'}`;
+ ${list.length?mas(items):'<div class="mt" style="text-align:center;padding:30px">Toko ini belum punya produk aktif.</div>'}`;
 }
 function rangeSet(r){
  S.fr=r;const now=new Date();let a=new Date(now),b=new Date(now);
@@ -502,6 +535,7 @@ function sheetHtml(){
  if(S.view==="auth"){a.innerHTML=vAuth();n.innerHTML="";$("bar").innerHTML="";$("sheet").innerHTML="";$("bell").innerHTML="";return}
  if(S.view==="claim"){a.innerHTML=vClaim();n.innerHTML="";$("bell").innerHTML="";return}
  const t=S.tab;
+ a.dataset.t=t;
  a.innerHTML=t==="orders"?vOrders():t==="chat"?vChat():t==="toko"?vShop():t==="store"?vStore():t==="admin"?vAdmin():vHome();
  const tabs=S.sess?[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["orders","🧾","Pesanan"],["chat","💬","Chat"],["store","🏪","Toko Saya"]]:[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["login","🔑","Masuk"]];
  if(S.prof&&S.prof.role==="admin")tabs.push(["admin","🛡️","Admin"]);
