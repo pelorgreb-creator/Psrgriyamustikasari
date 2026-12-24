@@ -616,7 +616,7 @@ document.addEventListener("click",async ev=>{
  else if(a==="fav"){const i=+d.i;try{localStorage.setItem("fav",JSON.stringify(isFav(i)?favs().filter(x=>x!==i):favs().concat(i)))}catch(x){}}
  else if(a==="chat"&&!S.sess){S.wantAuth=true;S.sheet=null;S.view="auth"}
  else if(a==="dq")S.dq=Math.max(1,S.dq+ +d.d);
- else if(a==="add"||a==="buynow"){if(!S.sess){S.wantAuth=true;S.sheet=null;S.view="auth";return draw()}const p=S.pm[d.i],c=S.cart[d.i]||{p:p,q:0};c.q+=S.dq;S.cart[d.i]=c;S.sel[d.i]=true;S.sheet=a==="buynow"?{t:"c"}:null;if(a==="add")toast(L("Masuk keranjang","Added to cart"),p.name)}
+ else if(a==="add"||a==="buynow"){if(!S.sess){S.wantAuth=true;S.sheet=null;S.view="auth";return draw()}const p=S.pm[d.i],c=S.cart[d.i]||{p:p,q:0};c.q+=S.dq;S.cart[d.i]=c;S.sel[d.i]=true;if(a==="buynow")S.sheet={t:"c"};if(a==="add")toast(L("Masuk keranjang","Added to cart"),p.name)}
  else if(a==="sel")S.sel[d.i]=t.checked;
  else if(a==="del"){delete S.cart[d.i];delete S.sel[d.i];if(!cnt())S.sheet=null}
  else if(a==="clearcart"){if(!confirm(L("Hapus semua isi keranjang?","Empty the cart?")))return;S.cart={};S.sel={};S.cnote={};S.sheet=null}
