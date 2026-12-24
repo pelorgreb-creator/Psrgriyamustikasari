@@ -95,31 +95,6 @@ nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-wei
 .ban b{font-size:18px;line-height:1.25}
 .ban span{display:block;margin-top:6px;font-size:13px;line-height:1.4;opacity:.95}
 .ban svg{flex:none;width:142px;height:auto;position:relative;z-index:1}
-.dtop{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
-.dtop button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.95);font-size:19px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.dcount{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;padding:3px 10px;border-radius:99px;font-size:12px}
-.dtitle{font-size:21px;line-height:1.3;margin:0 0 6px}
-.dmeta{color:var(--mu);font-size:13px}
-.dprice{font-size:27px;font-weight:800;color:var(--ac);margin:10px 0 4px}
-.dprice small{font-size:14px;color:var(--mu);font-weight:500}
-.dline{border-top:1px solid var(--bd);margin:14px 0}
-.sell2{background:var(--acs);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
-.sell2 .av{width:50px;height:50px;font-size:20px}
-.chatb{margin-left:auto;border:1.5px solid var(--ac);color:var(--ac);background:var(--card);border-radius:99px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
-.note{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;resize:none}
-.buy2{display:flex;gap:10px}.buy2 button{flex:1}
-.btn.white{background:var(--card);color:var(--ac);border:1.5px solid var(--ac)}
-.chead{background:linear-gradient(135deg,#00a35c,#0b7d52);color:#fff;margin:-16px -16px 14px;padding:18px 16px;border-radius:22px 22px 0 0}
-.cgroup{border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
-.citem{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--bd)}
-.citem img,.cph{width:68px;height:68px;border-radius:12px;object-fit:cover;background:var(--acs);display:grid;place-items:center;font-size:30px;flex:none}
-.citem input[type=checkbox]{width:21px;height:21px;accent-color:var(--ac);margin-top:22px}
-.del{border:0;background:none;font-size:18px;cursor:pointer}
-.mode2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mode2 button{text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
-.mode2 button.on{border-color:var(--ac);background:var(--acs)}
-.sum{background:var(--bg);border-radius:14px;padding:14px;margin-top:12px}
-.free{color:var(--ac);font-weight:800}
 </style>
 </head>
 <body>
@@ -133,12 +108,12 @@ window.onunhandledrejection=function(e){document.body.insertAdjacentHTML("afterb
 <script src="config.js"></script>
 <script>
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const S={view:"auth",signup:false,tab:"home",cat:"Semua",q:"",page:0,prods:[],pm:{},more:false,cart:{},mode:"antar",sheet:null,dq:1,dnote:"",sel:{},cnote:{},sess:null,prof:null,mine:[],orders:[],msgs:[],convs:[],houses:[],mod:[],notifs:[],unread:0,rev:[],myrev:{},rstar:5,rc:""};
+const S={view:"auth",signup:false,tab:"home",cat:"Semua",q:"",page:0,prods:[],pm:{},more:false,cart:{},mode:"antar",sheet:null,dq:1,sess:null,prof:null,mine:[],orders:[],msgs:[],convs:[],houses:[],mod:[],notifs:[],unread:0,rev:[],myrev:{},rstar:5,rc:""};
 const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
 const err=e=>{if(e){alert(e.message||e);return true}};
-const cnt=()=>Object.values(S.cart).reduce((a,c)=>a+c.q,0),sub=()=>Object.entries(S.cart).filter(([k])=>S.sel[k]!==false).reduce((a,[,c])=>a+c.q*c.p.price,0);
+const cnt=()=>Object.values(S.cart).reduce((a,c)=>a+c.q,0), sub=()=>Object.values(S.cart).reduce((a,c)=>a+c.q*c.p.price,0);
 
 async function boot(){S.sess=(await sb.auth.getSession()).data.session;await after()}
 async function after(){
@@ -259,128 +234,84 @@ function revHtml(f){return `<div style="margin:6px 0 10px"><b>${f.rating_count?"
 function card(p){const s=p.profiles||{};return `<div class="pc" data-a="open" data-i="${p.id}"><div class="im${p.photo?"":" ph"}">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:(p.kind==="jasa"?"🔧":"🛍️")}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">${rp(p.price)}<small>/${esc(p.unit)}</small></div><div class="ps">${s.rating_count?"⭐ "+s.rating_avg+" · ":""}${p.sold||0} terjual</div><div class="ps">📍 ${esc(s.store_name)}${s.house?" · "+esc(s.house):""}</div></div></div>`}
 function vAuth(){return `<div class="au"><h1>Pasar Tetangga</h1><p class="mt">Marketplace UMKM warga perumahan</p><input class="f" id="em" type="email" placeholder="Email"><input class="f" id="pw" type="password" placeholder="Kata sandi (min. 6 karakter)"><button class="btn" data-a="${S.signup?"signup":"login"}">${S.signup?"Daftar":"Masuk"}</button><p class="mt" style="text-align:center"><a href="#" data-a="sw" style="color:var(--ac)">${S.signup?"Sudah punya akun? Masuk":"Belum punya akun? Daftar"}</a></p><p class="mt" style="text-align:center"><a href="#" data-a="guest" style="color:var(--ac)">← Lihat sebagai tamu</a></p></div>`}
 function vClaim(){return `<div class="au"><h1>Satu langkah lagi</h1><p class="mt">Masukkan kode undangan rumah dari pengurus.</p><input class="f" id="nm" placeholder="Nama lengkap"><input class="f" id="wa" type="tel" placeholder="Nomor WhatsApp (08xx)"><input class="f" id="nr" placeholder="Nomor rumah (contoh: 12)" maxlength="12"><input class="f" id="rt" inputmode="numeric" placeholder="RT (contoh: 03)" maxlength="6"><input class="f" id="kd" placeholder="Kode undangan" style="text-transform:uppercase"><button class="btn" data-a="claim">Verifikasi rumah</button><p class="mt" style="text-align:center"><a href="#" data-a="out" style="color:var(--ac)">Keluar</a></p></div>`}
-
 function vHome(){
- const cats=["Semua","Makanan","Minuman","Sembako","Lainnya"],jasa=S.tab==="jasa";
- const col=[[],[]];S.prods.forEach((p,i)=>col[i%2].push(card(p)));
- return `<div class="hd"><div class="tt"><b>👋 Halo, ${S.prof?esc(S.prof.name):"Tetangga"}!</b><div style="font-size:13px;opacity:.9">${jasa?"Jasa warga sekitar rumah":"Belanja dari tetangga, diantar ke rumah"}</div></div><div class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7480" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="q" placeholder="${jasa?"Cari jasa atau produk...":"Cari makanan, sembako, jasa..."}" value="${esc(S.q)}"></div></div>`+instCard()+(jasa?"":`<div class="ban"><div><b>Belanja tetangga,<br>antar ke rumah 🏠</b><span>Ongkir gratis untuk antar sesama warga</span></div><svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="118" cy="42" r="34" fill="rgba(255,255,255,.28)"/><path d="M78 78 106 48l28 30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 72v30h36V72" fill="#fff"/><rect x="100" y="84" width="12" height="18" rx="2" fill="#ff7a1a"/><circle cx="48" cy="58" r="15" fill="#ffe1c2"/><path d="M30 102c3-17 11-25 18-25s15 8 18 25z" fill="#0b7d52"/><path d="M58 82h18l-3 24H61z" fill="#fff"/><path d="M62 82c1-7 9-7 10 0" fill="none" stroke="#fff" stroke-width="4"/><circle cx="66" cy="93" r="5" fill="#ff7a1a"/></svg></div>`)+(jasa?"":`<div class="chips fit">${cats.map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-i="${c}">${c}</button>`).join("")}</div>`)+`<h2>${S.q?"Hasil pencarian":jasa?"Jasa tetangga":"Produk tetangga"}</h2>`+(S.prods.length?`<div class="mas"><div class="mc">${col[0].join("")}</div><div class="mc">${col[1].join("")}</div></div>`:'<div class="empty" style="padding:30px;text-align:center;color:var(--mu)">Belum ada. Coba kata kunci atau kategori lain.</div>')+(S.more?'<div style="padding:0 16px"><button class="btn o" data-a="more">Muat lebih banyak</button></div>':"");
+ const j=S.tab==="jasa";
+ return `<div class="hd"><div class="tt"><b>${j?"Jasa Warga":"Pasar Tetangga"}</b><div style="font-size:12px;opacity:.9">${S.prof?"Halo "+esc(S.prof.name)+" · "+esc(S.prof.house):"Selamat datang, tamu"}</div></div><div class="sbox"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6b7480" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" enterkeyhint="search" value="${esc(S.q)}" placeholder="Cari makanan, minuman, jasa..."></div></div>`+
+ instCard()+(S.sess?"":`<div class="card" style="margin:14px 16px 0;background:var(--acs);border-color:var(--ac)"><b>Anda melihat sebagai tamu</b><div class="mt" style="margin:2px 0 8px">Siapa saja boleh melihat. Membeli hanya untuk warga yang sudah diundang pengurus.</div><button class="btn s" data-a="gologin">Masuk / Daftar warga</button></div>`)+(S.sess&&!S.push&&pushOK()?`<div class="card" style="margin:14px 16px 0"><b>🔔 Aktifkan notifikasi pop-up</b><div class="mt" style="margin:2px 0 8px">Terima pemberitahuan pesanan di HP walau aplikasi sedang ditutup.</div><button class="btn s" data-a="perm">Aktifkan</button></div>`:"")+(j?"":`<div class="ban"><div><b>Belanja dari tetangga</b><span>Gratis ongkir se-perumahan, bayar langsung ke penjual</span></div><svg viewBox="0 0 132 112" aria-hidden="true"><circle cx="106" cy="20" r="12" fill="#ffe066"/><ellipse cx="66" cy="103" rx="64" ry="6.5" fill="rgba(0,0,0,.18)"/><rect x="5" y="64" width="34" height="38" rx="3" fill="#fff4e0"/><path d="M1 66 L22 45 L43 66 Z" fill="#b93d0b"/><rect x="17" y="82" width="10" height="20" rx="2" fill="#8a3b12"/><rect x="8" y="72" width="8" height="8" rx="1.5" fill="#7dd3fc"/><rect x="93" y="66" width="32" height="36" rx="3" fill="#fff4e0"/><path d="M89 68 L109 48 L129 68 Z" fill="#b93d0b"/><rect x="103" y="84" width="10" height="18" rx="2" fill="#8a3b12"/><rect x="115" y="74" width="7" height="8" rx="1.5" fill="#7dd3fc"/><rect x="35" y="48" width="64" height="54" rx="4" fill="#fff"/><path d="M29 50 L67 17 L105 50 Z" fill="#e0430f"/><circle cx="67" cy="35" r="5.5" fill="#fff4e0"/><rect x="40" y="58" width="9" height="11" fill="#ff8a1f"/><rect x="49" y="58" width="9" height="11" fill="#fff"/><rect x="58" y="58" width="9" height="11" fill="#ff8a1f"/><rect x="67" y="58" width="9" height="11" fill="#fff"/><rect x="76" y="58" width="9" height="11" fill="#ff8a1f"/><rect x="85" y="58" width="9" height="11" fill="#fff"/><rect x="60" y="76" width="14" height="26" rx="2" fill="#16a34a"/><circle cx="71" cy="90" r="1.3" fill="#fff"/><rect x="42" y="76" width="12" height="13" rx="1.5" fill="#7dd3fc"/><rect x="80" y="76" width="12" height="13" rx="1.5" fill="#7dd3fc"/><circle cx="31" cy="100" r="7" fill="#16a34a"/><circle cx="102" cy="100" r="7" fill="#22c55e"/></svg></div>`)+`<div class="chips fit">${["Semua","Makanan","Minuman","Jasa"].map(c=>`<button class="chip ${(c==="Jasa"?j:(!j&&S.cat===c))?"on":""}" data-a="cat" data-c="${c}">${c}</button>`).join("")}</div>`+
+ `<h2>${j?"Layanan tetangga":"Terbaru di sekitar Anda"}</h2>${S.prods.length?`<div class="mas"><div class="mc">${S.prods.filter((_,i)=>i%2===0).map(card).join("")}</div><div class="mc">${S.prods.filter((_,i)=>i%2===1).map(card).join("")}</div></div>`:'<div class="mt" style="text-align:center;padding:30px">Belum ada yang tayang.</div>'}`+(S.more?'<div style="padding:16px"><button class="btn o" data-a="more">Muat lagi</button></div>':"");
 }
-const ST={baru:"Baru",diproses:"Diproses",selesai:"Selesai",batal:"Batal"};
-function vOrders(){
- const me=S.sess.user.id;
- const card=o=>{
-  const mine=o.buyer===me,tot=o.order_items.reduce((a,i)=>a+i.qty*i.price,0)+(o.ongkir||0);
-  const d=new Date(o.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  let act="";
-  if(!mine&&o.status==="baru")act=`<button class="btn s" data-a="ost" data-i="${o.id}" data-s="diproses">Terima</button><button class="btn s o" data-a="ost" data-i="${o.id}" data-s="batal">Tolak</button>`;
-  else if(!mine&&o.status==="diproses")act=`<button class="btn s" data-a="ost" data-i="${o.id}" data-s="selesai">Selesai</button>`;
-  else if(mine&&o.status==="baru")act=`<button class="btn s o" data-a="ost" data-i="${o.id}" data-s="batal">Batalkan</button>`;
-  else if(mine&&o.status==="selesai"&&!S.myrev[o.id])act=`<button class="btn s o" data-a="rate" data-i="${o.id}">⭐ Beri ulasan</button>`;
-  const who=mine?("🏪 "+esc((o.sp&&o.sp.store_name)||"Penjual")):("🧑 "+esc((o.bp&&o.bp.name)||"Pembeli")+" · "+esc([o.bp&&o.bp.house,o.bp&&o.bp.rt&&("RT "+o.bp.rt),o.bp&&o.bp.no_rumah&&("No. "+o.bp.no_rumah)].filter(Boolean).join(" ")));
-  const oth=mine?o.seller:o.buyer;
-  return `<div class="card"><div class="row"><b>${who}</b><span class="bd">${ST[o.status]}</span></div><div class="mt">${d} · ${o.mode==="antar"?"🛵 Diantar":"🚶 Ambil sendiri"}${o.ongkir?" · ongkir "+rp(o.ongkir):""}</div>${o.order_items.map(i=>`<div class="row" style="margin-top:4px"><span>${esc(i.name)} ×${i.qty}${i.note?`<div class="mt">📝 ${esc(i.note)}</div>`:""}</span><span>${rp(i.qty*i.price)}</span></div>`).join("")}<div class="row" style="margin-top:6px;border-top:1px solid var(--bd);padding-top:6px"><b>Total</b><b>${rp(tot)}</b></div><div style="margin-top:8px">${act}<button class="btn s o" data-a="chato" data-i="${oth}">💬 Chat</button></div></div>`;
- };
- const masuk=S.orders.filter(o=>o.seller===me),keluar=S.orders.filter(o=>o.buyer===me);
- const nb=masuk.filter(o=>o.status==="baru").length;
- return `<div class="hd"><b>Pesanan</b></div><h2>Pesanan masuk${nb?" ("+nb+" baru)":""}</h2>`+(masuk.length?masuk.map(card).join(""):'<div class="mt" style="padding:0 16px">Belum ada pesanan masuk.</div>')+`<h2>Pesanan saya</h2>`+(keluar.length?keluar.map(card).join(""):'<div class="mt" style="padding:0 16px">Belum ada pesanan.</div>');
+const alamat=b=>!b?"":(b.no_rumah?"No "+esc(b.no_rumah)+", RT "+esc(b.rt||"-")+" · "+esc(b.house):esc(b.house||""));
+const NX={baru:"diproses",diproses:"selesai"};
+const ld=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+function rangeSet(r){const t=new Date();S.fr=r;
+ if(r==="hari")S.f1=S.f2=ld(t);
+ else if(r==="7"){const a=new Date(t);a.setDate(a.getDate()-6);S.f1=ld(a);S.f2=ld(t)}
+ else if(r==="bulan"){S.f1=ld(new Date(t.getFullYear(),t.getMonth(),1));S.f2=ld(t)}
+ else{S.f1="";S.f2=""}}
+function vSales(){
+ const me=S.sess.user.id,inR=o=>(!S.f1||ld(o.created_at)>=S.f1)&&(!S.f2||ld(o.created_at)<=S.f2);
+ const mine=S.orders.filter(o=>o.seller===me&&inR(o)),done=mine.filter(o=>o.status==="selesai"),run=mine.filter(o=>o.status!=="selesai");
+ const sum=a=>a.reduce((x,o)=>x+o.total,0);
+ const qty=done.reduce((x,o)=>x+o.order_items.reduce((y,i)=>y+i.qty,0),0);
+ const per={};done.forEach(o=>o.order_items.forEach(i=>{const k=per[i.name]=per[i.name]||{q:0,r:0};k.q+=i.qty;k.r+=i.qty*i.price}));
+ const top=Object.entries(per).sort((a,b)=>b[1].r-a[1].r).slice(0,5);
+ return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:15px">📊 Hasil penjualan</h3><div class="chips" style="padding:0 0 8px">${[["hari","Hari ini"],["7","7 hari"],["bulan","Bulan ini"],["semua","Semua"]].map(x=>`<button class="chip ${S.fr===x[0]?"on":""}" data-a="rng" data-r="${x[0]}">${x[1]}</button>`).join("")}</div><div class="row" style="gap:8px"><div style="flex:1"><label class="mt">Dari</label><input class="f" type="date" id="d1" value="${S.f1}"></div><div style="flex:1"><label class="mt">Sampai</label><input class="f" type="date" id="d2" value="${S.f2}"></div></div><div class="sg2"><div style="grid-column:1/3;background:var(--acs)"><span class="mt">Total penjualan (pesanan selesai)</span><b style="font-size:22px;color:var(--ac)">${rp(sum(done))}</b></div><div><span class="mt">Pesanan selesai</span><b>${done.length}</b></div><div><span class="mt">Barang terjual</span><b>${qty}</b></div><div><span class="mt">Rata-rata per pesanan</span><b>${rp(done.length?Math.round(sum(done)/done.length):0)}</b></div><div><span class="mt">Masih berjalan (${run.length})</span><b>${rp(sum(run))}</b></div></div>`+
+ (top.length?`<h4 style="margin:12px 0 4px;font-size:13px">Produk terlaris</h4>`+top.map(x=>`<div class="row mt" style="padding:3px 0"><span>${esc(x[0])} × ${x[1].q}</span><b style="color:var(--tx)">${rp(x[1].r)}</b></div>`).join(""):'<div class="mt" style="margin-top:10px">Belum ada pesanan selesai pada rentang tanggal ini.</div>')+
+ `<div class="mt" style="margin-top:8px">Hanya pesanan berstatus selesai yang dihitung sebagai penjualan.</div></div>`;
 }
-function vShop(){
- const f=S.prof;
- return `<div class="hd"><b>Toko saya</b><div style="font-size:13px;opacity:.9">${esc(f.name)} · ${esc(f.house||"")}</div></div><div style="height:14px"></div><div class="card"><b>Profil toko</b><div class="mt" style="margin-bottom:8px">Nama toko tampil di produk dan pesanan.</div><input class="f" id="sn" placeholder="Nama toko (contoh: Dapur Bu Sari)" value="${esc(f.store_name||"")}"><button class="btn" data-a="saveStore">Simpan nama toko</button></div><div class="card"><b>Notifikasi pop-up</b><div class="mt" style="margin-bottom:8px">${S.push?"Sudah aktif di perangkat ini.":"Aktifkan agar pesanan dan chat baru muncul walau aplikasi tertutup."}</div><button class="btn o" data-a="push">${S.push?"Aktifkan ulang":"Aktifkan notifikasi"}</button></div><div class="card"><b>Produk & jasa saya</b><button class="btn" data-a="newp">+ Tambah produk / jasa</button></div>`+S.mine.map(p=>`<div class="card row"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mt">${p.kind==="jasa"?"🔧 Jasa":"🛍️ "+esc(p.category)} · ${rp(p.price)}/${esc(p.unit)} · stok ${p.stock} · ${p.sold||0} terjual</div></div><span class="bd">${p.active?"Aktif":"Nonaktif"}</span><button class="btn s o" data-a="editp" data-i="${p.id}">Ubah</button></div>`).join("")+`<div style="padding:0 16px"><button class="btn o" data-a="out">Keluar</button></div>`;
-}
-function vAdmin(){
- return `<div class="hd"><b>Admin</b></div><h2>Kode undangan rumah</h2><div class="card"><div class="row"><input class="f" id="hn" placeholder="Nama/blok rumah" style="margin:0"><input class="f" id="mu" type="number" value="1" min="1" style="margin:0;width:80px;flex:none"></div><button class="btn" data-a="gen">Buat kode</button></div>`+S.houses.map(h=>`<div class="card row"><div><b>${esc(h.house_no)}</b><div class="mt">Terpakai ${h.used}/${h.max_uses}</div></div><b style="letter-spacing:1px">${esc(h.code)}</b></div>`).join("")+`<h2>Moderasi produk</h2>`+S.mod.map(p=>`<div class="card row"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mt">${esc((p.profiles&&p.profiles.store_name)||"")}</div></div><button class="btn s ${p.active?"o":""}" data-a="mod" data-i="${p.id}" data-s="${p.active?0:1}">${p.active?"Nonaktifkan":"Aktifkan"}</button></div>`).join("");
-}
-function draw(){
- const app=$("app"),nav=$("nav"),bar=$("bar"),bell=$("bell");
- drawPasang();
- if(S.view==="auth"){app.innerHTML=vAuth();nav.innerHTML=bar.innerHTML=bell.innerHTML="";$("sheet").innerHTML="";return}
- if(S.view==="claim"){app.innerHTML=vClaim();nav.innerHTML=bar.innerHTML=bell.innerHTML="";$("sheet").innerHTML="";return}
- app.innerHTML=S.tab==="home"||S.tab==="jasa"?vHome():S.tab==="orders"?vOrders():S.tab==="chat"?vChat():S.tab==="store"?vShop():vAdmin();
- const tabs=[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["orders","🧾","Pesanan"],["chat","💬","Chat"],["store","🏪","Toko"]];
- if(S.prof&&S.prof.role==="admin")tabs.push(["admin","🛠️","Admin"]);
- const un=unreadN(),nb=S.sess?S.orders.filter(o=>o.seller===S.sess.user.id&&o.status==="baru").length:0;
- nav.innerHTML="<div>"+tabs.map(t=>`<button class="${S.tab===t[0]?"on":""}" data-a="tab" data-i="${t[0]}"><b>${t[1]}${t[0]==="chat"&&un?`<i class="nb">${un}</i>`:""}${t[0]==="orders"&&nb?`<i class="nb">${nb}</i>`:""}</b>${t[2]}</button>`).join("")+"</div>";
- bar.innerHTML="";
- bell.innerHTML=S.prof?`<button class="cartb" data-a="cart" aria-label="Keranjang">🛒${cnt()?`<i>${cnt()}</i>`:""}</button><button data-a="bell" aria-label="Notifikasi">🔔${S.unread?`<i>${S.unread}</i>`:""}</button>`:"";
- $("sheet").innerHTML=S.sheet?sheetHtml():"";
- if(S.sheet&&S.sheet.t==="m")paintMsgs();
-}
-function sheetHtml(){
- const s=S.sheet;let h="";
- if(s.t==="d"){
-  const p=S.pm[s.id],f=p.profiles||{};
-  h=`<div class="dimg${p.photo?"":" ph"}">${p.photo?`<img src="${esc(p.photo)}" alt="">`:(p.kind==="jasa"?"🔧":"🛍️")}<div class="dtop"><button data-a="close" aria-label="Kembali">←</button><button data-a="share" data-i="${p.id}" aria-label="Bagikan">↗</button></div>${p.photo?'<span class="dcount">1/1</span>':""}</div><div class="dbody"><h3 class="dtitle">${esc(p.name)}</h3><div class="dmeta">${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" ulasan) · ":""}${p.sold||0} terjual · ${p.kind==="jasa"?"Jasa":esc(p.category)}</div><div class="dprice">${rp(p.price)}<small>/${esc(p.unit)}</small></div><div class="mt">${p.stock>0?"Stok tersedia: "+p.stock:"Stok habis"}</div><div class="dline"></div><b>Deskripsi produk</b><p style="white-space:pre-wrap;margin:6px 0">${esc(p.desc||"Tidak ada deskripsi.")}</p><div class="tags"><span>${p.kind==="jasa"?"🔧 Jasa tetangga":"🛍️ "+esc(p.category)}</span><span>🏠 Sesama warga</span><span>🛵 Antar gratis</span></div><div class="dline"></div><div class="sell2"><div class="av">${esc((f.store_name||"T").charAt(0).toUpperCase())}</div><div style="flex:1;min-width:0"><b>${esc(f.store_name||"Toko tetangga")}</b><div class="mt">📍 ${esc(f.house||"Perumahan")}${f.rating_count?" · ⭐ "+f.rating_avg:""}</div></div>${S.prof?`<button class="chatb" data-a="chatp" data-i="${p.id}">💬 Chat</button>`:""}</div><div id="revbox">${revHtml(f)}</div><div class="dline"></div><b>Catatan untuk penjual <span class="mt">(opsional)</span></b><textarea class="note" id="dnote" rows="2" placeholder="Contoh: tidak pedas, antar jam 5 sore...">${esc(S.dnote)}</textarea><div class="row" style="margin-top:14px"><b>Jumlah</b><div class="qt"><button data-a="dq" data-i="-1">−</button><b>${S.dq}</b><button data-a="dq" data-i="1">+</button></div></div><div class="buy"><div><div class="mt">Subtotal</div><b style="font-size:18px">${rp(p.price*S.dq)}</b></div><div class="buy2" style="flex:1"><button class="btn white" style="margin:0" data-a="add" data-i="${p.id}">+ Keranjang</button><button class="btn" style="margin:0" data-a="buy" data-i="${p.id}">Beli sekarang</button></div></div></div>`;
- }
- else if(s.t==="c"){
-  const groups={};
-  Object.entries(S.cart).forEach(([id,c])=>{const k=c.p.seller;(groups[k]=groups[k]||[]).push([id,c])});
-  const ong=S.mode==="antar"?0:0,total=sub()+ong,selN=Object.entries(S.cart).filter(([k])=>S.sel[k]!==false).reduce((a,[,c])=>a+c.q,0);
-  h=`<div class="chead"><div class="row"><b style="font-size:18px">🛒 Keranjang belanja</b><button class="x2" style="color:#fff;font-size:20px" data-a="close">✕</button></div><div style="font-size:13px;opacity:.9">${cnt()} produk dari ${Object.keys(groups).length} toko tetangga</div></div>`+(cnt()?Object.values(groups).map(items=>{
-   const f=items[0][1].p.profiles||{},all=items.every(([id])=>S.sel[id]!==false);
-   return `<div class="cgroup"><label class="row" style="justify-content:flex-start"><input type="checkbox" data-a="selshop" data-i="${items[0][1].p.seller}" ${all?"checked":""} style="width:21px;height:21px;accent-color:var(--ac)"><span class="av" style="width:34px;height:34px">${esc((f.store_name||"T").charAt(0).toUpperCase())}</span><span><b>${esc(f.store_name||"Toko tetangga")}</b><div class="mt">📍 ${esc(f.house||"Perumahan")}</div></span></label>`+items.map(([id,c])=>`<div class="citem"><input type="checkbox" data-a="sel" data-i="${id}" ${S.sel[id]!==false?"checked":""}>${c.p.photo?`<img src="${esc(c.p.photo)}" alt="">`:`<div class="cph">${c.p.kind==="jasa"?"🔧":"🛍️"}</div>`}<div style="flex:1;min-width:0"><div class="row"><b>${esc(c.p.name)}</b><button class="del" data-a="del" data-i="${id}" aria-label="Hapus">🗑️</button></div><div class="mt">${rp(c.p.price)}/${esc(c.p.unit)}</div><input class="f" id="cn-${id}" placeholder="Catatan (opsional)" value="${esc(S.cnote[id]||c.note||"")}" style="margin:6px 0"><div class="row"><b style="color:var(--ac)">${rp(c.p.price*c.q)}</b><div class="qt"><button data-a="cq" data-i="${id}" data-s="-1">−</button><b>${c.q}</b><button data-a="cq" data-i="${id}" data-s="1">+</button></div></div></div></div>`).join("")+"</div>";
-  }).join("")+`<b>Cara menerima</b><div class="mode2" style="margin-top:8px"><button class="${S.mode==="antar"?"on":""}" data-a="mode" data-i="antar"><b>🛵 Diantar</b><div class="mt">Sampai depan rumah</div><div class="free">GRATIS</div></button><button class="${S.mode==="ambil"?"on":""}" data-a="mode" data-i="ambil"><b>🚶 Ambil sendiri</b><div class="mt">Ambil di rumah penjual</div><div class="free">GRATIS</div></button></div><div class="sum"><div class="row"><span>Subtotal (${selN} produk)</span><b>${rp(sub())}</b></div><div class="row" style="margin-top:6px"><span>Ongkos kirim</span><span class="free">GRATIS</span></div><div class="row" style="margin-top:10px;border-top:1px solid var(--bd);padding-top:10px"><b>Total bayar</b><b style="font-size:19px;color:var(--ac)">${rp(total)}</b></div><div class="mt" style="margin-top:6px">💵 Bayar tunai / transfer langsung ke penjual saat barang diterima.</div></div><button class="btn" data-a="checkout" ${selN?"":"disabled style='opacity:.5'"}>Pesan sekarang · ${rp(total)}</button><button class="btn o" data-a="close">Lanjut belanja</button>`:'<div class="mt" style="text-align:center;padding:30px">Keranjang masih kosong.</div><button class="btn" data-a="close">Mulai belanja</button>');
- }function vHome(){
- const cats=["Semua","Makanan","Minuman","Sembako","Lainnya"],jasa=S.tab==="jasa";
- const col=[[],[]];S.prods.forEach((p,i)=>col[i%2].push(card(p)));
- return `<div class="hd"><div class="tt"><b>👋 Halo, ${S.prof?esc(S.prof.name):"Tetangga"}!</b><div style="font-size:13px;opacity:.9">${jasa?"Jasa warga sekitar rumah":"Belanja dari tetangga, diantar ke rumah"}</div></div><div class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7480" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="q" placeholder="${jasa?"Cari jasa atau produk...":"Cari makanan, sembako, jasa..."}" value="${esc(S.q)}"></div></div>`+instCard()+(jasa?"":`<div class="ban"><div><b>Belanja tetangga,<br>antar ke rumah 🏠</b><span>Ongkir gratis untuk antar sesama warga</span></div><svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="118" cy="42" r="34" fill="rgba(255,255,255,.28)"/><path d="M78 78 106 48l28 30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 72v30h36V72" fill="#fff"/><rect x="100" y="84" width="12" height="18" rx="2" fill="#ff7a1a"/><circle cx="48" cy="58" r="15" fill="#ffe1c2"/><path d="M30 102c3-17 11-25 18-25s15 8 18 25z" fill="#0b7d52"/><path d="M58 82h18l-3 24H61z" fill="#fff"/><path d="M62 82c1-7 9-7 10 0" fill="none" stroke="#fff" stroke-width="4"/><circle cx="66" cy="93" r="5" fill="#ff7a1a"/></svg></div>`)+(jasa?"":`<div class="chips fit">${cats.map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-i="${c}">${c}</button>`).join("")}</div>`)+`<h2>${S.q?"Hasil pencarian":jasa?"Jasa tetangga":"Produk tetangga"}</h2>`+(S.prods.length?`<div class="mas"><div class="mc">${col[0].join("")}</div><div class="mc">${col[1].join("")}</div></div>`:'<div class="empty" style="padding:30px;text-align:center;color:var(--mu)">Belum ada. Coba kata kunci atau kategori lain.</div>')+(S.more?'<div style="padding:0 16px"><button class="btn o" data-a="more">Muat lebih banyak</button></div>':"");
-}
-const ST={baru:"Baru",diproses:"Diproses",selesai:"Selesai",batal:"Batal"};
-function vOrders(){
- const me=S.sess.user.id;
- const card=o=>{
-  const mine=o.buyer===me,tot=o.order_items.reduce((a,i)=>a+i.qty*i.price,0)+(o.ongkir||0);
-  const d=new Date(o.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  let act="";
-  if(!mine&&o.status==="baru")act=`<button class="btn s" data-a="ost" data-i="${o.id}" data-s="diproses">Terima</button><button class="btn s o" data-a="ost" data-i="${o.id}" data-s="batal">Tolak</button>`;
-  else if(!mine&&o.status==="diproses")act=`<button class="btn s" data-a="ost" data-i="${o.id}" data-s="selesai">Selesai</button>`;
-  else if(mine&&o.status==="baru")act=`<button class="btn s o" data-a="ost" data-i="${o.id}" data-s="batal">Batalkan</button>`;
-  else if(mine&&o.status==="selesai"&&!S.myrev[o.id])act=`<button class="btn s o" data-a="rate" data-i="${o.id}">⭐ Beri ulasan</button>`;
-  const who=mine?("🏪 "+esc((o.sp&&o.sp.store_name)||"Penjual")):("🧑 "+esc((o.bp&&o.bp.name)||"Pembeli")+" · "+esc([o.bp&&o.bp.house,o.bp&&o.bp.rt&&("RT "+o.bp.rt),o.bp&&o.bp.no_rumah&&("No. "+o.bp.no_rumah)].filter(Boolean).join(" ")));
-  const oth=mine?o.seller:o.buyer;
-  return `<div class="card"><div class="row"><b>${who}</b><span class="bd">${ST[o.status]}</span></div><div class="mt">${d} · ${o.mode==="antar"?"🛵 Diantar":"🚶 Ambil sendiri"}${o.ongkir?" · ongkir "+rp(o.ongkir):""}</div>${o.order_items.map(i=>`<div class="row" style="margin-top:4px"><span>${esc(i.name)} ×${i.qty}${i.note?`<div class="mt">📝 ${esc(i.note)}</div>`:""}</span><span>${rp(i.qty*i.price)}</span></div>`).join("")}<div class="row" style="margin-top:6px;border-top:1px solid var(--bd);padding-top:6px"><b>Total</b><b>${rp(tot)}</b></div><div style="margin-top:8px">${act}<button class="btn s o" data-a="chato" data-i="${oth}">💬 Chat</button></div></div>`;
- };
- const masuk=S.orders.filter(o=>o.seller===me),keluar=S.orders.filter(o=>o.buyer===me);
- const nb=masuk.filter(o=>o.status==="baru").length;
- return `<div class="hd"><b>Pesanan</b></div><h2>Pesanan masuk${nb?" ("+nb+" baru)":""}</h2>`+(masuk.length?masuk.map(card).join(""):'<div class="mt" style="padding:0 16px">Belum ada pesanan masuk.</div>')+`<h2>Pesanan saya</h2>`+(keluar.length?keluar.map(card).join(""):'<div class="mt" style="padding:0 16px">Belum ada pesanan.</div>');
+async function loadShop(id){
+ const [p,r]=await Promise.all([
+  sb.from("profiles").select("id,store_name,rating_avg,rating_count"+(S.sess?",house":"")).eq("id",id).maybeSingle(),
+  sb.from("products").select("*,profiles(store_name,"+(S.sess?"house,":"")+"rating_avg,rating_count)").eq("seller",id).eq("active",true).order("created_at",{ascending:false}).limit(100)]);
+ if(r.error)err(r.error);
+ (r.data||[]).forEach(x=>S.pm[x.id]=x);
+ S.shop={p:p.data||{},prods:r.data||[]};
 }
 function vShop(){
- const f=S.prof;
- return `<div class="hd"><b>Toko saya</b><div style="font-size:13px;opacity:.9">${esc(f.name)} · ${esc(f.house||"")}</div></div><div style="height:14px"></div><div class="card"><b>Profil toko</b><div class="mt" style="margin-bottom:8px">Nama toko tampil di produk dan pesanan.</div><input class="f" id="sn" placeholder="Nama toko (contoh: Dapur Bu Sari)" value="${esc(f.store_name||"")}"><button class="btn" data-a="saveStore">Simpan nama toko</button></div><div class="card"><b>Notifikasi pop-up</b><div class="mt" style="margin-bottom:8px">${S.push?"Sudah aktif di perangkat ini.":"Aktifkan agar pesanan dan chat baru muncul walau aplikasi tertutup."}</div><button class="btn o" data-a="push">${S.push?"Aktifkan ulang":"Aktifkan notifikasi"}</button></div><div class="card"><b>Produk & jasa saya</b><button class="btn" data-a="newp">+ Tambah produk / jasa</button></div>`+S.mine.map(p=>`<div class="card row"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mt">${p.kind==="jasa"?"🔧 Jasa":"🛍️ "+esc(p.category)} · ${rp(p.price)}/${esc(p.unit)} · stok ${p.stock} · ${p.sold||0} terjual</div></div><span class="bd">${p.active?"Aktif":"Nonaktif"}</span><button class="btn s o" data-a="editp" data-i="${p.id}">Ubah</button></div>`).join("")+`<div style="padding:0 16px"><button class="btn o" data-a="out">Keluar</button></div>`;
+ const sh=S.shop,back='<button class="x2" style="color:#fff;font-size:22px;padding:0 8px 8px 0" data-a="shopback" aria-label="Kembali">←</button>';
+ if(!sh)return `<div class="hd">${back}</div><div class="mt" style="text-align:center;padding:40px">Memuat toko...</div>`;
+ const p=sh.p,l=sh.prods.slice();
+ if(S.ss==="sold")l.sort((a,b)=>(b.sold||0)-(a.sold||0));
+ const tot=sh.prods.reduce((x,y)=>x+(y.sold||0),0);
+ return `<div class="hd" style="padding-bottom:16px">${back}<div class="row" style="justify-content:flex-start;gap:12px"><div class="av" style="width:56px;height:56px;font-size:22px;background:#fff;color:var(--ac)">${esc((p.store_name||"?").charAt(0).toUpperCase())}</div><div><b style="font-size:18px">${esc(p.store_name||"Toko")}</b><div style="font-size:12px;opacity:.9">${p.rating_count?"⭐ "+p.rating_avg+" ("+p.rating_count+" ulasan)":"Belum ada ulasan"}${p.house?" · 📍 "+esc(p.house):""}</div></div></div><div style="display:flex;gap:18px;margin-top:12px;font-size:13px"><span><b>${sh.prods.length}</b> produk</span><span><b>${tot}</b> terjual</span></div>${S.sess&&p.id&&p.id!==S.sess.user.id?`<button class="btn s" style="margin:10px 0 0;background:#fff;color:var(--ac)" data-a="chat" data-s="${p.id}">💬 Chat toko</button>`:""}</div><div class="chips">${[["new","Terbaru"],["sold","Terlaris"]].map(x=>`<button class="chip ${(S.ss||"new")===x[0]?"on":""}" data-a="sort" data-r="${x[0]}">${x[1]}</button>`).join("")}</div><h2>Semua produk</h2>`+
+ (l.length?`<div class="mas"><div class="mc">${l.filter((_,i)=>i%2===0).map(card).join("")}</div><div class="mc">${l.filter((_,i)=>i%2===1).map(card).join("")}</div></div>`:'<div class="mt" style="text-align:center;padding:30px">Toko ini belum menayangkan produk.</div>');
+}
+function vOrders(){
+ const me=S.sess.user.id;
+ return `<div class="hd"><b>Pesanan</b></div><div style="height:12px"></div>`+(S.prof&&S.prof.store_name?vSales():"")+(S.orders.length?S.orders.map(o=>{
+  const jual=o.seller===me;
+  return `<div class="card"><div class="row"><b>#${o.id} · ${jual?esc(o.bp&&o.bp.name)+" ("+alamat(o.bp)+")":esc(o.sp&&o.sp.store_name)}</b><span class="bd">${o.status}</span></div><div class="mt" style="margin:4px 0 8px">${o.order_items.map(i=>i.qty+"x "+esc(i.name)).join(", ")} · ${rp(o.total)} · ${o.mode}</div><button class="btn s" data-a="chat" data-s="${jual?o.buyer:o.seller}">💬 Chat</button><button class="btn s o" data-a="wa" data-i="${o.id}">WhatsApp</button>${!jual&&o.status==="selesai"?(S.myrev[o.id]?'<span class="bd">Sudah diulas</span>':`<button class="btn s" data-a="rate" data-i="${o.id}" data-s="${o.seller}">Beri ulasan</button>`):""}${jual&&NX[o.status]?`<button class="btn s" data-a="adv" data-i="${o.id}" data-s="${NX[o.status]}">Tandai ${NX[o.status]}</button>`:""}<div class="mt" style="margin-top:6px">${jual?"Pesanan masuk":"Pesanan Anda"}</div></div>`}).join(""):'<div class="empty" style="padding:30px">Belum ada pesanan.</div>');
+}
+function vStore(){
+ if(!S.prof.store_name)return `<div class="hd"><b>Buka toko</b></div><div class="card" style="margin-top:14px"><p>Beri nama toko atau usaha Anda untuk mulai berjualan.</p><input class="f" id="sn" placeholder="Contoh: Dapur Bu Sari"><button class="btn" data-a="mkstore">Buka toko</button></div>`;
+ return `<div class="hd"><b>${esc(S.prof.store_name)}</b></div><h2>Tambah produk atau jasa</h2><div class="card"><input class="f" id="np" placeholder="Nama"><input class="f" id="nh" type="number" inputmode="numeric" placeholder="Harga (Rp)"><input class="f" id="nu" placeholder="Satuan (porsi, kg, sesi)"><select class="f" id="nk"><option value="produk">Produk</option><option value="jasa">Jasa</option></select><select class="f" id="nc"><option>Makanan</option><option>Minuman</option><option>Camilan</option><option>Kebutuhan</option></select><textarea class="f" id="nd" rows="2" placeholder="Deskripsi"></textarea><input class="f" id="nf" type="file" accept="image/*"><button class="btn" data-a="addp">Tayangkan</button></div><h2>Dagangan saya</h2>`+
+ S.mine.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><div class="mt">${rp(p.price)}/${esc(p.unit)} · ${p.active?"tayang":"disembunyikan"}</div></div><div style="display:flex;gap:6px"><button class="btn s" data-a="edit" data-i="${p.id}">Edit</button><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Sembunyikan":"Tayangkan"}</button></div></div>`).join("");
 }
 function vAdmin(){
- return `<div class="hd"><b>Admin</b></div><h2>Kode undangan rumah</h2><div class="card"><div class="row"><input class="f" id="hn" placeholder="Nama/blok rumah" style="margin:0"><input class="f" id="mu" type="number" value="1" min="1" style="margin:0;width:80px;flex:none"></div><button class="btn" data-a="gen">Buat kode</button></div>`+S.houses.map(h=>`<div class="card row"><div><b>${esc(h.house_no)}</b><div class="mt">Terpakai ${h.used}/${h.max_uses}</div></div><b style="letter-spacing:1px">${esc(h.code)}</b></div>`).join("")+`<h2>Moderasi produk</h2>`+S.mod.map(p=>`<div class="card row"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mt">${esc((p.profiles&&p.profiles.store_name)||"")}</div></div><button class="btn s ${p.active?"o":""}" data-a="mod" data-i="${p.id}" data-s="${p.active?0:1}">${p.active?"Nonaktifkan":"Aktifkan"}</button></div>`).join("");
-}
-function draw(){
- const app=$("app"),nav=$("nav"),bar=$("bar"),bell=$("bell");
- drawPasang();
- if(S.view==="auth"){app.innerHTML=vAuth();nav.innerHTML=bar.innerHTML=bell.innerHTML="";$("sheet").innerHTML="";return}
- if(S.view==="claim"){app.innerHTML=vClaim();nav.innerHTML=bar.innerHTML=bell.innerHTML="";$("sheet").innerHTML="";return}
- app.innerHTML=S.tab==="home"||S.tab==="jasa"?vHome():S.tab==="orders"?vOrders():S.tab==="chat"?vChat():S.tab==="store"?vShop():vAdmin();
- const tabs=[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["orders","🧾","Pesanan"],["chat","💬","Chat"],["store","🏪","Toko"]];
- if(S.prof&&S.prof.role==="admin")tabs.push(["admin","🛠️","Admin"]);
- const un=unreadN(),nb=S.sess?S.orders.filter(o=>o.seller===S.sess.user.id&&o.status==="baru").length:0;
- nav.innerHTML="<div>"+tabs.map(t=>`<button class="${S.tab===t[0]?"on":""}" data-a="tab" data-i="${t[0]}"><b>${t[1]}${t[0]==="chat"&&un?`<i class="nb">${un}</i>`:""}${t[0]==="orders"&&nb?`<i class="nb">${nb}</i>`:""}</b>${t[2]}</button>`).join("")+"</div>";
- bar.innerHTML="";
- bell.innerHTML=S.prof?`<button class="cartb" data-a="cart" aria-label="Keranjang">🛒${cnt()?`<i>${cnt()}</i>`:""}</button><button data-a="bell" aria-label="Notifikasi">🔔${S.unread?`<i>${S.unread}</i>`:""}</button>`:"";
- $("sheet").innerHTML=S.sheet?sheetHtml():"";
- if(S.sheet&&S.sheet.t==="m")paintMsgs();
+ return `<div class="hd"><b>Admin</b></div><h2>Kode undangan rumah</h2>`+S.houses.map(h=>`<div class="card row"><b>${esc(h.house_no)}</b><span>${esc(h.code)}</span><span class="bd">${h.used||0}/${h.max_uses||10} terpakai</span></div>`).join("")+
+ `<h2>Moderasi produk terbaru</h2>`+S.mod.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><div class="mt">${esc(p.profiles&&p.profiles.store_name)}</div></div><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Nonaktifkan":"Aktifkan"}</button></div>`).join("");
 }
 function sheetHtml(){
- const s=S.sheet;let h="";
- if(s.t==="d"){
-  const p=S.pm[s.id],f=p.profiles||{};
-  h=`<div class="dimg${p.photo?"":" ph"}">${p.photo?`<img src="${esc(p.photo)}" alt="">`:(p.kind==="jasa"?"🔧":"🛍️")}<div class="dtop"><button data-a="close" aria-label="Kembali">←</button><button data-a="share" data-i="${p.id}" aria-label="Bagikan">↗</button></div>${p.photo?'<span class="dcount">1/1</span>':""}</div><div class="dbody"><h3 class="dtitle">${esc(p.name)}</h3><div class="dmeta">${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" ulasan) · ":""}${p.sold||0} terjual · ${p.kind==="jasa"?"Jasa":esc(p.category)}</div><div class="dprice">${rp(p.price)}<small>/${esc(p.unit)}</small></div><div class="mt">${p.stock>0?"Stok tersedia: "+p.stock:"Stok habis"}</div><div class="dline"></div><b>Deskripsi produk</b><p style="white-space:pre-wrap;margin:6px 0">${esc(p.desc||"Tidak ada deskripsi.")}</p><div class="tags"><span>${p.kind==="jasa"?"🔧 Jasa tetangga":"🛍️ "+esc(p.category)}</span><span>🏠 Sesama warga</span><span>🛵 Antar gratis</span></div><div class="dline"></div><div class="sell2"><div class="av">${esc((f.store_name||"T").charAt(0).toUpperCase())}</div><div style="flex:1;min-width:0"><b>${esc(f.store_name||"Toko tetangga")}</b><div class="mt">📍 ${esc(f.house||"Perumahan")}${f.rating_count?" · ⭐ "+f.rating_avg:""}</div></div>${S.prof?`<button class="chatb" data-a="chatp" data-i="${p.id}">💬 Chat</button>`:""}</div><div id="revbox">${revHtml(f)}</div><div class="dline"></div><b>Catatan untuk penjual <span class="mt">(opsional)</span></b><textarea class="note" id="dnote" rows="2" placeholder="Contoh: tidak pedas, antar jam 5 sore...">${esc(S.dnote)}</textarea><div class="row" style="margin-top:14px"><b>Jumlah</b><div class="qt"><button data-a="dq" data-i="-1">−</button><b>${S.dq}</b><button data-a="dq" data-i="1">+</button></div></div><div class="buy"><div><div class="mt">Subtotal</div><b style="font-size:18px">${rp(p.price*S.dq)}</b></div><div class="buy2" style="flex:1"><button class="btn white" style="margin:0" data-a="add" data-i="${p.id}">+ Keranjang</button><button class="btn" style="margin:0" data-a="buy" data-i="${p.id}">Beli sekarang</button></div></div></div>`;
- }
- else if(s.t==="c"){
-  const groups={};
-  Object.entries(S.cart).forEach(([id,c])=>{const k=c.p.seller;(groups[k]=groups[k]||[]).push([id,c])});
-  const ong=S.mode==="antar"?0:0,total=sub()+ong,selN=Object.entries(S.cart).filter(([k])=>S.sel[k]!==false).reduce((a,[,c])=>a+c.q,0);
-  h=`<div class="chead"><div class="row"><b style="font-size:18px">🛒 Keranjang belanja</b><button class="x2" style="color:#fff;font-size:20px" data-a="close">✕</button></div><div style="font-size:13px;opacity:.9">${cnt()} produk dari ${Object.keys(groups).length} toko tetangga</div></div>`+(cnt()?Object.values(groups).map(items=>{
-   const f=items[0][1].p.profiles||{},all=items.every(([id])=>S.sel[id]!==false);
-   return `<div class="cgroup"><label class="row" style="justify-content:flex-start"><input type="checkbox" data-a="selshop" data-i="${items[0][1].p.seller}" ${all?"checked":""} style="width:21px;height:21px;accent-color:var(--ac)"><span class="av" style="width:34px;height:34px">${esc((f.store_name||"T").charAt(0).toUpperCase())}</span><span><b>${esc(f.store_name||"Toko tetangga")}</b><div class="mt">📍 ${esc(f.house||"Perumahan")}</div></span></label>`+items.map(([id,c])=>`<div class="citem"><input type="checkbox" data-a="sel" data-i="${id}" ${S.sel[id]!==false?"checked":""}>${c.p.photo?`<img src="${esc(c.p.photo)}" alt="">`:`<div class="cph">${c.p.kind==="jasa"?"🔧":"🛍️"}</div>`}<div style="flex:1;min-width:0"><div class="row"><b>${esc(c.p.name)}</b><button class="del" data-a="del" data-i="${id}" aria-label="Hapus">🗑️</button></div><div class="mt">${rp(c.p.price)}/${esc(c.p.unit)}</div><input class="f" id="cn-${id}" placeholder="Catatan (opsional)" value="${esc(S.cnote[id]||c.note||"")}" style="margin:6px 0"><div class="row"><b style="color:var(--ac)">${rp(c.p.price*c.q)}</b><div class="qt"><button data-a="cq" data-i="${id}" data-s="-1">−</button><b>${c.q}</b><button data-a="cq" data-i="${id}" data-s="1">+</button></div></div></div></div>`).join("")+"</div>";
-  }).join("")+`<b>Cara menerima</b><div class="mode2" style="margin-top:8px"><button class="${S.mode==="antar"?"on":""}" data-a="mode" data-i="antar"><b>🛵 Diantar</b><div class="mt">Sampai depan rumah</div><div class="free">GRATIS</div></button><button class="${S.mode==="ambil"?"on":""}" data-a="mode" data-i="ambil"><b>🚶 Ambil sendiri</b><div class="mt">Ambil di rumah penjual</div><div class="free">GRATIS</div></button></div><div class="sum"><div class="row"><span>Subtotal (${selN} produk)</span><b>${rp(sub())}</b></div><div class="row" style="margin-top:6px"><span>Ongkos kirim</span><span class="free">GRATIS</span></div><div class="row" style="margin-top:10px;border-top:1px solid var(--bd);padding-top:10px"><b>Total bayar</b><b style="font-size:19px;color:var(--ac)">${rp(total)}</b></div><div class="mt" style="margin-top:6px">💵 Bayar tunai / transfer langsung ke penjual saat barang diterima.</div></div><button class="btn" data-a="checkout" ${selN?"":"disabled style='opacity:.5'"}>Pesan sekarang · ${rp(total)}</button><button class="btn o" data-a="close">Lanjut belanja</button>`:'<div class="mt" style="text-align:center;padding:30px">Keranjang masih kosong.</div><button class="btn" data-a="close">Mulai belanja</button>');
- }
+ const s=S.sheet;if(!s)return "";let h='<div class="ov" data-a="close"><div class="sh" data-stop="1">';
+ if(s.t==="d"){const p=S.pm[s.i],f=p.profiles||{},own=!!S.sess&&p.seller===S.sess.user.id;
+  h+=`<div class="dimg${p.photo?"":" ph"}">${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<span>${p.kind==="jasa"?"🔧":"🛍️"}</span>`}<button class="x" data-a="close">✕</button></div><div class="dbody"><div class="pp" style="font-size:24px;margin:0">${rp(p.price)}<small>/${esc(p.unit)}</small></div><h2 style="margin:4px 0 8px;font-size:19px">${esc(p.name)}</h2><div class="tags"><span>⭐ ${f.rating_count?f.rating_avg:"Baru"}</span><span>🛍️ ${p.sold||0} terjual</span>${f.house?`<span>📍 ${esc(f.house)}</span>`:""}</div><div class="sellr" data-a="shop" data-s="${p.seller}" style="cursor:pointer"><div class="av">${esc((f.store_name||"?").charAt(0).toUpperCase())}</div><div><b>${esc(f.store_name)}</b><div class="mt">${f.house?"Tetangga di blok "+esc(String(f.house).split("-")[0]):"Penjual warga"}</div></div><span style="margin-left:auto;color:var(--ac);font-weight:700;white-space:nowrap">Lihat Toko ›</span></div><h3 style="margin:14px 0 4px;font-size:14px">Deskripsi</h3><p style="margin:0;white-space:pre-wrap">${esc(p.description||"Tidak ada deskripsi.")}</p><h3 style="margin:16px 0 0;font-size:14px">Ulasan</h3>${revHtml(f)}</div>`+
+  (!S.sess?'<div class="buy"><button class="btn" style="margin:0;flex:1" data-a="gologin">Masuk untuk membeli (khusus warga)</button></div>':own?'<div class="buy"><span class="mt">Ini dagangan Anda sendiri. Ubah lewat tombol Edit di tab Toko Saya.</span></div>':`<div class="buy"><button class="btn o" style="margin:0;width:50px;flex:none" data-a="chat" data-s="${p.seller}" data-p="${p.id}" aria-label="Chat penjual">💬</button><div class="qt"><button data-a="dq" data-d="-1">−</button><b>${S.dq}</b><button data-a="dq" data-d="1">+</button></div><button class="btn" style="margin:0;flex:1" data-a="add" data-i="${p.id}">${p.kind==="jasa"?"Booking":"Tambah"} · ${rp(p.price*S.dq)}</button></div>`);
+ }else if(s.t==="c"){
+  h+='<h2 style="margin:0 0 6px">Keranjang</h2>'+Object.keys(S.cart).map(k=>{const c=S.cart[k];return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--bd)"><div><b>${esc(c.p.name)}</b><div class="mt">${rp(c.p.price)}</div></div><div class="qt"><button data-a="cq" data-i="${k}" data-d="-1">−</button><b>${c.q}</b><button data-a="cq" data-i="${k}" data-d="1">+</button></div></div>`}).join("")+
+  `<div class="sg"><button class="${S.mode==="antar"?"on":""}" data-a="mode" data-m="antar">🛵 Antar</button><button class="${S.mode==="ambil"?"on":""}" data-a="mode" data-m="ambil">🏠 Ambil sendiri</button></div><div class="row"><b>Total</b><b style="font-size:18px">${rp(sub())}</b></div><p class="mt">Pembayaran langsung ke penjual (tunai atau transfer). Dari beberapa toko akan dibuat pesanan terpisah.</p><button class="btn" style="background:var(--or)" data-a="order">Pesan sekarang</button>`;
+ }else if(s.t==="e"){const p=S.mine.find(x=>x.id===s.i)||{};
+  h+=`<h2 style="margin:0 0 6px">Edit produk</h2><label class="mt">Nama</label><input class="f" id="ep" value="${esc(p.name)}"><label class="mt">Harga (Rp)</label><input class="f" id="eh" type="number" inputmode="numeric" value="${esc(p.price)}"><label class="mt">Satuan</label><input class="f" id="eu" value="${esc(p.unit)}"><label class="mt">Jenis</label><select class="f" id="ek"><option value="produk"${p.kind==="produk"?" selected":""}>Produk</option><option value="jasa"${p.kind==="jasa"?" selected":""}>Jasa</option></select><label class="mt">Kategori</label><select class="f" id="ec">${["Makanan","Minuman","Camilan","Kebutuhan"].map(c=>`<option${p.category===c?" selected":""}>${c}</option>`).join("")}</select><label class="mt">Deskripsi</label><textarea class="f" id="ed" rows="3">${esc(p.description||"")}</textarea>${p.photo?`<div class="mt">Foto saat ini:</div><img src="${esc(p.photo)}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px">`:""}<label class="mt" style="display:block;margin-top:8px">Ganti foto (opsional)</label><input class="f" id="ef" type="file" accept="image/*"><button class="btn" data-a="saveedit" data-i="${p.id}">Simpan perubahan</button><button class="btn o" data-a="close">Batal</button>`;
+ }else if(s.t==="m"){
+  h+=`<div class="row" style="margin-bottom:6px"><h2 style="margin:0;font-size:17px">💬 ${esc(s.n)}</h2><button class="x2" data-a="close">✕</button></div>${s.pid&&S.pm[s.pid]?`<div class="mt" style="margin-bottom:6px">📦 Menanyakan: <b>${esc(S.pm[s.pid].name)}</b></div>`:""}<div id="msgs" class="msgs">${msgsHtml()}</div><div class="cbar"><input class="f" id="mi" maxlength="1000" placeholder="Tulis pesan..." style="margin:0" autocomplete="off"><button class="btn s" style="margin:0" id="sendb" data-a="send">Kirim</button></div>`;
+ }else if(s.t==="i"){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  h+='<h2 style="margin:0 0 8px">Pasang aplikasi</h2>'+(ios?'<ol style="padding-left:20px;line-height:1.9"><li>Buka alamat ini di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bagian bawah layar.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li></ol>':'<ol style="padding-left:20px;line-height:1.9"><li>Ketuk menu <b>⋮</b> (titik tiga) di pojok kanan atas browser.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b>.</li></ol>')+'<button class="btn" data-a="close">Mengerti</button>';
+ }else if(s.t==="n"){
+  h+='<h2 style="margin:0 0 6px">Notifikasi</h2>'+(!S.push&&pushOK()?'<button class="btn o" data-a="perm">Aktifkan notifikasi pop-up di perangkat ini</button>':"")+(S.notifs.length?S.notifs.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>${esc(n.title)}</b><div class="mt">${esc(n.body||"")} · ${new Date(n.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>`).join(""):'<p class="mt">Belum ada notifikasi.</p>');
+ }else if(s.t==="r"){
+  h+=`<h2 style="margin:0 0 6px">Beri ulasan</h2><p class="mt">Pesanan #${s.o}</p><div style="text-align:center;margin:8px 0">${[1,2,3,4,5].map(i=>`<button class="star" data-a="star" data-n="${i}">${i<=S.rstar?"★":"☆"}</button>`).join("")}</div><textarea class="f" id="rc" rows="3" maxlength="500" placeholder="Ceritakan pengalaman Anda (opsional)">${esc(S.rc)}</textarea><button class="btn" data-a="sendrv" data-i="${s.o}" data-s="${s.s}">Kirim ulasan</button>`;
+ }else h+=`<div style="text-align:center;padding:20px"><div style="font-size:60px">✅</div><h2>Pesanan terkirim!</h2><p class="mt">Lihat statusnya di tab Pesanan dan hubungi penjual lewat WhatsApp.</p><button class="btn" data-a="close">Kembali belanja</button></div>`;
+ return h+"</div></div>";
+}
 function draw(){
  const a=$("app"),n=$("nav");
  if(S.view==="auth"){a.innerHTML=vAuth();n.innerHTML="";$("bar").innerHTML="";$("sheet").innerHTML="";$("bell").innerHTML="";return}
@@ -406,12 +337,12 @@ document.addEventListener("click",async ev=>{
  if(a==="guest"){S.wantAuth=false;return after()}
  if(a==="login"){const {data,error}=await sb.auth.signInWithPassword({email:v("em"),password:v("pw")});if(err(error))return;S.sess=data.session;return after()}
  if(a==="signup"){const {data,error}=await sb.auth.signUp({email:v("em"),password:v("pw")});if(err(error))return;if(!data.session)return alert("Cek email Anda untuk konfirmasi, lalu masuk.");S.sess=data.session;return after()}
- if(a==="out"){await dropPush();await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;S.cart={};S.sel={};return after()}
+ if(a==="out"){await dropPush();await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;S.cart={};return after()}
  if(a==="claim"){if(!v("nm")||!v("nr")||!v("rt")||!v("kd"))return alert("Lengkapi nama, nomor rumah, RT, dan kode undangan.");const {error}=await sb.rpc("claim_house",{p_code:v("kd"),p_name:v("nm"),p_wa:v("wa"),p_rumah:v("nr"),p_rt:v("rt")});if(err(error))return;return after()}
  if(a==="tab"){if(d.t==="login"){S.wantAuth=true;S.view="auth";return draw()}S.tab=d.t;S.q="";S.cat="Semua";return tabLoad()}
  if(a==="cat"){if(d.c==="Jasa"){S.tab="jasa";S.cat="Semua"}else{S.tab="home";S.cat=d.c}await load(true);return draw()}
  if(a==="more"){S.page++;await load(false);return draw()}
- if(a==="open"){S.sheet={t:"d",i:+d.i};S.dq=1;S.dnote="";S.rev=[];draw();const {data}=await sb.from("reviews").select(S.sess?"rating,comment,bp:profiles!reviews_buyer_fkey(name)":"rating,comment").eq("seller",S.pm[d.i].seller).order("created_at",{ascending:false}).limit(5);S.rev=data||[]}
+ if(a==="open"){S.sheet={t:"d",i:+d.i};S.dq=1;S.rev=[];draw();const {data}=await sb.from("reviews").select(S.sess?"rating,comment,bp:profiles!reviews_buyer_fkey(name)":"rating,comment").eq("seller",S.pm[d.i].seller).order("created_at",{ascending:false}).limit(5);S.rev=data||[]}
  else if(a==="bell"){S.sheet={t:"n"};draw();const ids=S.notifs.filter(n=>!n.read).map(n=>n.id);if(ids.length){await sb.from("notifications").update({read:true}).in("id",ids);S.notifs.forEach(n=>n.read=true);S.unread=0}}
  else if(a==="perm"){await enablePush()}
  else if(a==="pg"){
@@ -436,21 +367,16 @@ document.addEventListener("click",async ev=>{
   S.sheet.pid=null;if(!S.msgs.some(m=>m.id===data.id))S.msgs.push(data);paintMsgs();return}
  else if(a==="close"){S.sheet=null;if(cch){sb.removeChannel(cch);cch=null}if(S.tab==="chat")await loadConvs()}
  else if(a==="dq")S.dq=Math.max(1,S.dq+ +d.d);
- else if(a==="add"||a==="buynow"){if(!S.sess){S.wantAuth=true;S.sheet=null;S.view="auth";return draw()}const p=S.pm[d.i],c=S.cart[d.i]||{p,q:0};c.q+=S.dq;c.note=S.dnote.trim();S.cart[d.i]=c;S.sel[d.i]=true;S.dnote="";S.sheet=a==="buynow"?{t:"c"}:null;if(a==="add")toast("Masuk keranjang",p.name)}
- else if(a==="sel")S.sel[d.i]=t.checked;
- else if(a==="del"){delete S.cart[d.i];delete S.sel[d.i];if(!cnt())S.sheet=null}
- else if(a==="clearcart"){S.cart={};S.sel={};S.cnote={};S.sheet=null}
+ else if(a==="add"){if(!S.sess){S.wantAuth=true;S.sheet=null;S.view="auth";return draw()}const p=S.pm[d.i],c=S.cart[d.i]||{p,q:0};c.q+=S.dq;S.cart[d.i]=c;S.sheet=null}
  else if(a==="cart"){if(!cnt()){toast("Keranjang kosong","Pilih produk dulu, lalu ketuk keranjang.");return}S.sheet={t:"c"}}
- else if(a==="cq"){S.cart[d.i].q+=+d.d;if(S.cart[d.i].q<1){delete S.cart[d.i];delete S.sel[d.i]}if(!cnt())S.sheet=null}
+ else if(a==="cq"){S.cart[d.i].q+=+d.d;if(S.cart[d.i].q<1)delete S.cart[d.i];if(!cnt())S.sheet=null}
  else if(a==="mode")S.mode=d.m;
  else if(a==="order"){
-  const by={};Object.entries(S.cart).filter(([k])=>S.sel[k]!==false).forEach(([,c])=>(by[c.p.seller]=by[c.p.seller]||[]).push(c));
-  if(!Object.keys(by).length)return alert("Pilih minimal satu item dulu.");
+  const by={};Object.values(S.cart).forEach(c=>(by[c.p.seller]=by[c.p.seller]||[]).push(c));
   for(const s in by){const tot=by[s].reduce((x,c)=>x+c.q*c.p.price,0);
    const {data:o,error}=await sb.from("orders").insert({seller:s,mode:S.mode,total:tot}).select().single();if(err(error))return;
    const r=await sb.from("order_items").insert(by[s].map(c=>({order_id:o.id,product_id:c.p.id,name:c.p.name,price:c.p.price,qty:c.q})));if(err(r.error))return}
-  Object.keys(S.cart).forEach(k=>{if(S.sel[k]!==false){delete S.cart[k];delete S.sel[k]}});
-  S.cnote={};S.sheet={t:"x"}}
+  S.cart={};S.sheet={t:"x"}}
  else if(a==="wa"){const {data,error}=await sb.rpc("order_contact",{oid:+d.i});if(err(error))return;if(!data)return alert("Nomor tidak tersedia.");let n=String(data).replace(/\D/g,"").replace(/^0/,"62");window.open("https://wa.me/"+n,"_blank");return}
  else if(a==="adv"){const {error}=await sb.from("orders").update({status:d.s}).eq("id",+d.i);if(err(error))return;return tabLoad()}
  else if(a==="mkstore"){const n=v("sn");if(!n)return;const {error}=await sb.from("profiles").update({store_name:n}).eq("id",S.sess.user.id);if(err(error))return;S.prof.store_name=n;return tabLoad()}
