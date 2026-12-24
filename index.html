@@ -169,6 +169,15 @@ nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-wei
 .oact .btn{margin:0;padding:11px 8px;font-size:14px}
 .oact .lebar,.oact .btn:nth-child(3):last-child{grid-column:1/-1}
 .oact .tolak{background:var(--card);border:1.5px solid var(--ac)}
+.osw{display:flex;gap:4px;margin:12px 16px 0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px}
+.osw button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-weight:700;padding:9px;border-radius:9px}.osw button.on{background:var(--ac);color:#fff}
+.osw i,.otab i{font-style:normal;font-size:10px;font-weight:700;border-radius:9px;padding:0 5px;line-height:16px;min-width:16px;text-align:center}
+.osw i{display:inline-block;margin-left:6px;background:#fff;color:var(--ac);border:1px solid var(--ac)}
+.otab{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 16px;background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.otab button{border:0;border-bottom:3px solid transparent;background:none;color:var(--mu);font:inherit;font-size:11px;line-height:1.25;padding:10px 2px 7px}
+.otab button.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:700}
+.otab span{display:block;position:relative;font-size:20px;margin-bottom:4px}
+.otab i{position:absolute;top:-4px;margin-left:-4px;background:var(--ac);color:#fff}
 </style>
 </head>
 <body>
@@ -255,7 +264,7 @@ async function load(reset){
 }
 async function loadOrders(){
  const r=await sb.from("orders").select("*,order_items(*),bp:profiles!orders_buyer_fkey(name,house,rt,no_rumah),sp:profiles!orders_seller_fkey(store_name)").order("created_at",{ascending:false}).limit(500);
- if(!err(r.error)){S.orders=r.data;const x=await sb.from("reviews").select("order_id").eq("buyer",S.sess.user.id);S.myrev={};(x.data||[]).forEach(y=>S.myrev[y.order_id]=true)}
+ if(!err(r.error)){S.orders=r.data;const x=await sb.from("reviews").select("order_id,rating,comment").or("buyer.eq."+S.sess.user.id+",seller.eq."+S.sess.user.id);S.myrev={};(x.data||[]).forEach(y=>S.myrev[y.order_id]=y)}
 }
 async function loadMine(){
  const r=await sb.from("products").select("*").eq("seller",S.sess.user.id).order("created_at",{ascending:false});S.mine=r.data||[];
@@ -361,12 +370,19 @@ function vClaim(){return `<div class="au"><h1>Satu langkah lagi</h1><p class="mt
  ${S.prods.length?`<div class="mas"><div class="mc">${cols[0].join("")}</div><div class="mc">${cols[1].join("")}</div></div>`:'<div class="mt" style="text-align:center;padding:30px">Belum ada produk.</div>'}
  ${S.more?'<div style="padding:16px"><button class="btn o" data-a="more">Muat lebih banyak</button></div>':""}`;
 }
-const ST={baru:"Menunggu",proses:"Diproses",antar:"Diantar",selesai:"Selesai",batal:"Dibatalkan"};
+const ST={baru:"Menunggu",proses:"Dikemas",antar:"Diproses",selesai:"Selesai",batal:"Dibatalkan"};
 const NX={baru:["proses","Terima & proses"],proses:["antar","Sudah diantar / siap ambil"],antar:["selesai","Tandai selesai"]};
 function vOrders(){
- const me=S.sess.user.id;
- const sec=(t,l,buy)=>`<h2>${t}</h2>`+(l.length?l.map(o=>{const items=o.order_items||[];const nx=!buy&&NX[o.status];const who=buy?(o.sp&&o.sp.store_name):((o.bp&&o.bp.name)+" · "+((o.bp&&o.bp.house)||"")+(o.bp&&o.bp.rt?" RT "+o.bp.rt:"")+(o.bp&&o.bp.no_rumah?" No. "+o.bp.no_rumah:""));return `<div class="card"><div class="row"><b>#${o.id} · ${esc(who)}</b><span class="bd">${ST[o.status]}</span></div><div class="mt">${items.map(i=>i.qty+"× "+esc(i.name)).join(", ")}</div>${o.note?`<div style="margin:4px 0;white-space:pre-wrap">📝 ${esc(o.note)}</div>`:""}<div class="mt">${o.mode==="antar"?"🛵 Diantar":"🏃 Ambil sendiri"} · ${new Date(o.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><div class="row otot"><span class="mt">Total</span><b>${rp(o.total)}</b></div><div class="oact"><button class="btn o" data-a="chat" data-s="${buy?o.seller:o.buyer}">💬 Chat</button><button class="btn o" data-a="wa" data-i="${o.id}">WA</button>${!buy&&o.status==="baru"?`<button class="btn o tolak" data-a="adv" data-i="${o.id}" data-s="batal">Tolak</button>`:""}${nx?`<button class="btn" data-a="adv" data-i="${o.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}${buy&&o.status==="baru"?`<button class="btn o lebar" data-a="adv" data-i="${o.id}" data-s="batal">Batalkan</button>`:""}${buy&&o.status==="selesai"&&!S.myrev[o.id]?`<button class="btn lebar" data-a="rate" data-i="${o.id}" data-s="${o.seller}">⭐ Beri ulasan</button>`:""}</div></div>`}).join(""):'<div class="mt" style="padding:0 16px">Belum ada.</div>');
- return `<div class="hd"><b>Pesanan</b></div>`+sec("Pesanan saya",S.orders.filter(o=>o.buyer===me),true)+sec("Pesanan masuk ke toko saya",S.orders.filter(o=>o.seller===me),false)+`<div style="padding:16px"><button class="btn o" data-a="out">Keluar (${esc(S.prof.name)})</button></div>`;
+ const me=S.sess.user.id,toko=!!S.prof.store_name,jual=toko&&S.os==="jual",buy=!jual,oc=S.oc||"baru";
+ const mine=S.orders.filter(o=>(jual?o.seller:o.buyer)===me);
+ const CAT=[["baru","Pesanan saya","🧾",o=>o.status==="baru"],["proses","Dikemas","📦",o=>o.status==="proses"],["antar","Diproses","🛵",o=>o.status==="antar"],["selesai","Selesai","✅",o=>o.status==="selesai"||o.status==="batal"],["ulasan","Ulasan","⭐",o=>o.status==="selesai"&&(buy||!!S.myrev[o.id])]];
+ const num=k=>k==="selesai"?0:k==="ulasan"?(buy?mine.filter(o=>o.status==="selesai"&&!S.myrev[o.id]).length:0):mine.filter(o=>o.status===k).length;
+ const list=mine.filter(CAT.find(c=>c[0]===oc)[3]);
+ const masuk=S.orders.filter(o=>o.seller===me&&o.status==="baru").length;
+ const stars=o=>{const u=S.myrev[o.id];return oc==="ulasan"&&u?`<div style="margin-top:8px"><span style="color:#f5a300">${"★".repeat(u.rating)}${"☆".repeat(5-u.rating)}</span>${u.comment?`<div>${esc(u.comment)}</div>`:""}</div>`:""};
+ const cards=list.map(o=>{const items=o.order_items||[];const nx=!buy&&NX[o.status];const who=buy?(o.sp&&o.sp.store_name):((o.bp&&o.bp.name)+" · "+((o.bp&&o.bp.house)||"")+(o.bp&&o.bp.rt?" RT "+o.bp.rt:"")+(o.bp&&o.bp.no_rumah?" No. "+o.bp.no_rumah:""));return `<div class="card"><div class="row"><b>#${o.id} · ${esc(who)}</b><span class="bd">${ST[o.status]}</span></div><div class="mt">${items.map(i=>i.qty+"× "+esc(i.name)).join(", ")}</div>${o.note?`<div style="margin:4px 0;white-space:pre-wrap">📝 ${esc(o.note)}</div>`:""}<div class="mt">${o.mode==="antar"?"🛵 Diantar":"🏃 Ambil sendiri"} · ${new Date(o.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><div class="row otot"><span class="mt">Total</span><b>${rp(o.total)}</b></div><div class="oact"><button class="btn o" data-a="chat" data-s="${buy?o.seller:o.buyer}">💬 Chat</button><button class="btn o" data-a="wa" data-i="${o.id}">WA</button>${!buy&&o.status==="baru"?`<button class="btn o tolak" data-a="adv" data-i="${o.id}" data-s="batal">Tolak</button>`:""}${nx?`<button class="btn" data-a="adv" data-i="${o.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}${buy&&o.status==="baru"?`<button class="btn o lebar" data-a="adv" data-i="${o.id}" data-s="batal">Batalkan</button>`:""}${buy&&o.status==="selesai"&&!S.myrev[o.id]?`<button class="btn lebar" data-a="rate" data-i="${o.id}" data-s="${o.seller}">⭐ Beri ulasan</button>`:""}</div>${stars(o)}</div>`}).join("");
+ return `<div class="hd"><b>Pesanan</b></div>${toko?`<div class="osw"><button class="${buy?"on":""}" data-a="os" data-v="beli">Belanja saya</button><button class="${jual?"on":""}" data-a="os" data-v="jual">Pesanan masuk${masuk?`<i>${masuk}</i>`:""}</button></div>`:""}
+ <div class="otab">${CAT.map(c=>`<button class="${oc===c[0]?"on":""}" data-a="oc" data-v="${c[0]}"><span>${c[2]}${num(c[0])?`<i>${num(c[0])}</i>`:""}</span>${c[1]}</button>`).join("")}</div>`+(cards||`<div class="mt" style="text-align:center;padding:40px 16px">Belum ada pesanan di kategori ini.</div>`)+`<div style="padding:16px"><button class="btn o" data-a="out">Keluar (${esc(S.prof.name)})</button></div>`;
 }
 async function loadShop(seller){
  const r=await sb.from("profiles").select("store_name,name,house,rating_avg,rating_count").eq("id",seller).maybeSingle();
@@ -526,7 +542,7 @@ document.addEventListener("click",async ev=>{
  else if(a==="instx"){try{localStorage.setItem("instX",String(Date.now()))}catch(x){}}
  else if(a==="rate"){S.rstar=5;S.rc="";S.sheet={t:"r",o:+d.i,s:d.s}}
  else if(a==="star"){S.rc=v("rc");S.rstar=+d.n}
- else if(a==="sendrv"){const r=await sb.from("reviews").insert({order_id:+d.i,seller:d.s,rating:S.rstar,comment:v("rc")||null});if(err(r.error))return;S.myrev[d.i]=true;S.sheet=null;toast("Terima kasih!","Ulasan Anda terkirim.")}
+ else if(a==="sendrv"){const r=await sb.from("reviews").insert({order_id:+d.i,seller:d.s,rating:S.rstar,comment:v("rc")||null});if(err(r.error))return;S.myrev[d.i]={rating:S.rstar,comment:v("rc")};S.sheet=null;toast("Terima kasih!","Ulasan Anda terkirim.")}
  else if(a==="shop"){S.sheet=null;if(S.tab!=="toko")S.back=S.tab;S.tab="toko";S.shop=null;draw();window.scrollTo(0,0);await loadShop(d.s)}
  else if(a==="shopback"){S.tab=S.back||"home";return tabLoad()}
  else if(a==="sort"){S.ss=d.r}
@@ -560,8 +576,10 @@ document.addEventListener("click",async ev=>{
    const r2=await sb.from("order_items").insert(by[s].map(c=>({order_id:r1.data.id,product_id:c.p.id,name:c.p.name,price:c.p.price,qty:c.q})));
    if(err(r2.error))return}
   Object.keys(S.cart).forEach(k=>{if(S.sel[k]!==false){delete S.cart[k];delete S.sel[k]}});
-  S.cnote={};S.sheet={t:"x"};if(lost)alert("Pesanan terkirim, tetapi catatan belum ikut. Sampaikan lewat Chat, dan minta pengurus menambahkan kolom note di database.")}
+  S.cnote={};S.os="beli";S.oc="baru";S.sheet={t:"x"};if(lost)alert("Pesanan terkirim, tetapi catatan belum ikut. Sampaikan lewat Chat, dan minta pengurus menambahkan kolom note di database.")}
  else if(a==="wa"){const r=await sb.rpc("order_contact",{oid:+d.i});if(err(r.error))return;if(!r.data)return alert("Nomor tidak tersedia.");let n=String(r.data).replace(/\D/g,"").replace(/^0/,"62");window.open("https://wa.me/"+n,"_blank");return}
+ else if(a==="os"){S.os=d.v;S.oc="baru"}
+ else if(a==="oc")S.oc=d.v;
  else if(a==="adv"){
   if(d.s==="batal"&&!confirm("Batalkan pesanan ini?"))return;
   t.disabled=true;
