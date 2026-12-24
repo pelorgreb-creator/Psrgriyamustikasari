@@ -42,7 +42,7 @@ nav button b{display:block;font-size:20px}nav button.on{color:var(--ac);font-wei
 .sg{display:flex;gap:8px;margin:12px 0}.sg button{flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600}.sg button.on{border-color:var(--ac);background:var(--acs);color:var(--ac)}
 .au{max-width:400px;margin:0 auto;padding:60px 20px}.au h1{margin:0 0 4px}
 .empty{grid-column:1/3;text-align:center;color:var(--mu);padding:30px}
-#bell button{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:8;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:18px}
+#bell button{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:8;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:18px}
 #bell i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--or);font:700 11px/18px system-ui;text-align:center;color:#fff}
 #toast{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:112px;z-index:30;background:var(--card);color:var(--tx);border:1px solid var(--ac);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .star{font-size:32px;border:0;background:none;padding:0 3px;cursor:pointer;color:#f5b301}
@@ -209,6 +209,10 @@ nav button b{display:inline-block;width:28px}nav button.on{background:var(--acs)
 .pd.kr{max-width:640px;height:100%}.pd.kr .pdsc{display:flex;overflow:auto}.pd.kr .pdbuy{padding-left:18px}
 .khead{border-radius:0}
 }
+.lang{display:inline-flex;gap:2px;background:rgba(0,0,0,.18);border-radius:99px;padding:3px;margin-top:8px}
+.lang button{border:0;background:none;color:#fff;font:700 12px system-ui;padding:5px 12px;border-radius:99px;cursor:pointer}
+.lang button.on{background:#fff;color:#b50d12}
+.au .lang{background:var(--ac);margin:0 0 16px}
 </style>
 </head>
 <body>
@@ -264,6 +268,11 @@ async function syncCart(){
  if(!(S.sheet&&S.sheet.t==="m"))draw();else saveCart();
 }
 document.addEventListener("visibilitychange",()=>{if(!S.sess)return;if(document.visibilityState==="hidden")pushCart();else if(!/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName))syncCart()});
+try{S.lang=localStorage.getItem("lang")==="en"?"en":"id"}catch(e){S.lang="id"}
+function L(i,e){return S.lang==="en"?e:i}
+const loc=()=>L("id-ID","en-GB");
+const C=c=>S.lang==="en"?({Semua:"All",Makanan:"Food",Minuman:"Drinks",Sembako:"Groceries","Kebutuhan Rumah":"Household",Lainnya:"Other",Jasa:"Services"})[c]||c:c;
+const langSw=()=>`<div class="lang" role="group" aria-label="Bahasa / Language">${["id","en"].map(x=>`<button class="${S.lang===x?"on":""}" data-a="lang" data-v="${x}">${x==="id"?"🇮🇩 ID":"🇬🇧 EN"}</button>`).join("")}</div>`;
 const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
@@ -311,25 +320,25 @@ const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator
 const instOff=()=>{try{return +localStorage.getItem("instX")>Date.now()-6048e5}catch(e){return false}};
 function instCard(){
  if(standalone()||instOff())return "";
- return `<div class="card" style="margin:14px 16px 0;display:flex;gap:10px;align-items:center"><div style="font-size:30px">📲</div><div style="flex:1"><b>Pasang aplikasi di HP</b><div class="mt">Buka lebih cepat dari layar utama.</div></div><button class="btn s" style="margin:0" data-a="inst">Pasang</button><button class="x2" data-a="instx" aria-label="Tutup">✕</button></div>`;
+ return `<div class="card" style="margin:14px 16px 0;display:flex;gap:10px;align-items:center"><div style="font-size:30px">📲</div><div style="flex:1"><b>${L("Pasang aplikasi di HP","Install the app on your phone")}</b><div class="mt">${L("Buka lebih cepat dari layar utama.","Open it faster from your home screen.")}</div></div><button class="btn s" style="margin:0" data-a="inst">${L("Pasang","Install")}</button><button class="x2" data-a="instx" aria-label="Tutup">✕</button></div>`;
 }
 function drawPasang(msg){
  const el=$("pasang");
  if(!new URLSearchParams(location.search).has("pasang")||standalone()||el.dataset.off){el.innerHTML="";return}
- el.innerHTML=`<div class="pg"><img src="icon-192.png" alt=""><h1 style="margin:16px 0 4px">Pasar Tetangga</h1><p style="margin:0 0 24px;opacity:.9">Marketplace UMKM warga perumahan</p>`+(msg||`<button class="btn" data-a="pg">📲 Pasang aplikasi</button><p style="font-size:13px;opacity:.85;margin-top:14px">Ketuk tombol di atas, lalu pilih <b>Instal</b>.</p>`)+`<a href="#" data-a="pgx" style="color:#fff;margin-top:18px;font-size:14px">Lanjut tanpa memasang</a></div>`;
+ el.innerHTML=`<div class="pg"><img src="icon-192.png" alt=""><h1 style="margin:16px 0 4px">Pasar Tetangga</h1><p style="margin:0 0 24px;opacity:.9">${L("Marketplace UMKM warga perumahan","Marketplace for neighbourhood businesses")}</p>`+(msg||`<button class="btn" data-a="pg">📲 ${L("Pasang aplikasi","Install app")}</button><p style="font-size:13px;opacity:.85;margin-top:14px">${L("Ketuk tombol di atas, lalu pilih Instal.","Tap the button above, then choose Install.")}</p>`)+`<a href="#" data-a="pgx" style="color:#fff;margin-top:18px;font-size:14px">${L("Lanjut tanpa memasang","Continue without installing")}</a></div>`;
 }
 const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&typeof VAPID_PUBLIC_KEY!=="undefined";
 const u8=b=>{const p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 async function enablePush(){
- if(!pushOK())return alert("Browser ini belum mendukung notifikasi pop-up. Di iPhone, tambahkan aplikasi ke Layar Utama dulu (Bagikan > Tambah ke Layar Utama), lalu buka dari ikonnya.");
+ if(!pushOK())return alert(L("Browser ini belum mendukung notifikasi pop-up. Di iPhone, tambahkan aplikasi ke Layar Utama dulu (Bagikan > Tambah ke Layar Utama), lalu buka dari ikonnya.","This browser does not support pop-up notifications. On iPhone, add the app to the Home Screen first (Share > Add to Home Screen), then open it from the icon."));
  const perm=await Notification.requestPermission();
- if(perm!=="granted")return alert("Izin notifikasi ditolak. Aktifkan lewat pengaturan situs di browser, lalu coba lagi.");
+ if(perm!=="granted")return alert(L("Izin notifikasi ditolak. Aktifkan lewat pengaturan situs di browser, lalu coba lagi.","Notification permission was denied. Enable it in your browser's site settings, then try again."));
  const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
  let sub=await reg.pushManager.getSubscription();
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC_KEY)});
  const j=sub.toJSON();
  const r=await sb.from("push_subs").upsert({user_id:S.sess.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:"endpoint"});
- if(err(r.error))return;S.push=true;toast("Aktif","Notifikasi pop-up diaktifkan di perangkat ini.");
+ if(err(r.error))return;S.push=true;toast(L("Aktif","On"),L("Notifikasi pop-up diaktifkan di perangkat ini.","Pop-up notifications are on for this device."));
 }
 async function dropPush(){
  try{if(pushOK()){const r=await navigator.serviceWorker.getRegistration();const sub=r&&await r.pushManager.getSubscription();if(sub){await sb.from("push_subs").delete().eq("endpoint",sub.endpoint);await sub.unsubscribe()}}}catch(e){}
@@ -338,9 +347,9 @@ async function dropPush(){
 let cch=null;
 const PJ='pa:profiles!conversations_user_a_fkey(name,store_name),pb:profiles!conversations_user_b_fkey(name,store_name)';
 async function loadConvs(){const r=await sb.from("conversations").select("*,"+PJ).order("last_at",{ascending:false}).limit(50);if(!r.error)S.convs=r.data||[]}
-function other(c){const p=c.user_a===S.sess.user.id?c.pb:c.pa;return p?(p.store_name||p.name):"Warga"}
+function other(c){const p=c.user_a===S.sess.user.id?c.pb:c.pa;return p?(p.store_name||p.name):L("Warga","Resident")}
 function unreadN(){if(!S.sess)return 0;const me=S.sess.user.id;return S.convs.filter(c=>c.last_text&&c.last_sender&&c.last_sender!==me&&new Date(c.last_at)>new Date(c.user_a===me?c.a_read:c.b_read)).length}
-function msgsHtml(){const me=S.sess.user.id;if(!S.msgs.length)return '<div class="mt" style="text-align:center;padding:20px">Mulai percakapan dengan menulis pesan di bawah.</div>';return S.msgs.map(m=>`<div class="mb ${m.sender===me?"me":""}">${m.product_id&&S.pm[m.product_id]?`<small>📦 ${esc(S.pm[m.product_id].name)}</small>`:""}${esc(m.body)}<small>${new Date(m.created_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}</small></div>`).join("")}
+function msgsHtml(){const me=S.sess.user.id;if(!S.msgs.length)return `<div class="mt" style="text-align:center;padding:20px">${L("Mulai percakapan dengan menulis pesan di bawah.","Start the conversation by writing a message below.")}</div>`;return S.msgs.map(m=>`<div class="mb ${m.sender===me?"me":""}">${m.product_id&&S.pm[m.product_id]?`<small>📦 ${esc(S.pm[m.product_id].name)}</small>`:""}${esc(m.body)}<small>${new Date(m.created_at).toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"})}</small></div>`).join("")}
 function paintMsgs(){const e=$("msgs");if(e){e.innerHTML=msgsHtml();e.scrollTop=e.scrollHeight}}
 async function openChat(oid,pid){
  const me=S.sess.user.id,a=me<oid?me:oid,b=me<oid?oid:me;
@@ -363,7 +372,7 @@ async function showChat(c,pid){
 }
 function vChat(){
  const me=S.sess.user.id,l=S.convs.filter(c=>c.last_text);
- return `<div class="hd"><b>Chat</b></div><div style="height:12px"></div>`+(l.length?l.map(c=>{const un=c.last_sender&&c.last_sender!==me&&new Date(c.last_at)>new Date(c.user_a===me?c.a_read:c.b_read);return `<div class="card row" style="cursor:pointer" data-a="chatc" data-i="${c.id}"><div class="av">${esc(other(c).charAt(0).toUpperCase())}</div><div style="flex:1;min-width:0"><div class="row"><b>${esc(other(c))}</b><span class="mt">${new Date(c.last_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><div class="mt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${un?"font-weight:700;color:var(--tx)":""}">${c.last_sender===me?"Anda: ":""}${esc(c.last_text)}</div></div>${un?'<span class="bd" style="background:var(--or);color:#fff">baru</span>':""}</div>`}).join(""):'<div class="mt" style="text-align:center;padding:30px">Belum ada percakapan. Ketuk 💬 di halaman produk atau pesanan untuk memulai.</div>');
+ return `<div class="hd"><b>Chat</b></div><div style="height:12px"></div>`+(l.length?l.map(c=>{const un=c.last_sender&&c.last_sender!==me&&new Date(c.last_at)>new Date(c.user_a===me?c.a_read:c.b_read);return `<div class="card row" style="cursor:pointer" data-a="chatc" data-i="${c.id}"><div class="av">${esc(other(c).charAt(0).toUpperCase())}</div><div style="flex:1;min-width:0"><div class="row"><b>${esc(other(c))}</b><span class="mt">${new Date(c.last_at).toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div><div class="mt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${un?"font-weight:700;color:var(--tx)":""}">${c.last_sender===me?L("Anda: ","You: "):""}${esc(c.last_text)}</div></div>${un?'<span class="bd" style="background:var(--or);color:#fff">${L("baru","new")}</span>':""}</div>`}).join(""):`<div class="mt" style="text-align:center;padding:30px">${L("Belum ada percakapan. Ketuk 💬 di halaman produk atau pesanan untuk memulai.","No conversations yet. Tap 💬 on a product or order to start.")}</div>`);
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mi"){e.preventDefault();$("sendb").click()}});
 let ch=null;
@@ -385,38 +394,38 @@ async function initNotif(){
  }).subscribe();
 }
 function toast(t,b){const e=$("toast");e.innerHTML="<b>"+esc(t)+"</b><div class='mt'>"+esc(b||"")+"</div>";e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",5000)}
-function revHtml(f){return `<div style="margin:6px 0 10px"><b>${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" ulasan)":"Belum ada ulasan"}</b>`+S.rev.map(r=>`<div style="padding:6px 0;border-top:1px solid var(--bd)"><span style="color:#f5b301">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span> <span class="mt">${esc((r.bp&&r.bp.name)||"Warga")}</span>${r.comment?`<div>${esc(r.comment)}</div>`:""}</div>`).join("")+"</div>"}
-function card(p){const s=p.profiles||{};return `<div class="pc" data-a="open" data-i="${p.id}"><div class="im${p.photo?"":" ph"}">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:(p.kind==="jasa"?"🔧":"🛍️")}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">${rp(p.price)}<small>/${esc(p.unit)}</small></div><div class="ps">${s.rating_count?"⭐ "+s.rating_avg+" · ":""}${p.sold||0} terjual</div><div class="ps">📍 ${esc(s.store_name)}${s.house?" · "+esc(s.house):""}</div></div></div>`}
-function vAuth(){return `<div class="au"><h1>Pasar Tetangga</h1><p class="mt">Marketplace UMKM warga perumahan</p><input class="f" id="em" type="email" placeholder="Email"><input class="f" id="pw" type="password" placeholder="Kata sandi (min. 6 karakter)"><button class="btn" data-a="${S.signup?"signup":"login"}">${S.signup?"Daftar":"Masuk"}</button><p class="mt" style="text-align:center"><a href="#" data-a="sw" style="color:var(--ac)">${S.signup?"Sudah punya akun? Masuk":"Belum punya akun? Daftar"}</a></p><p class="mt" style="text-align:center"><a href="#" data-a="guest" style="color:var(--ac)">← Lihat sebagai tamu</a></p></div>`}
-function vClaim(){return `<div class="au"><h1>Satu langkah lagi</h1><p class="mt">Masukkan kode undangan rumah dari pengurus.</p><input class="f" id="nm" placeholder="Nama lengkap"><input class="f" id="wa" type="tel" placeholder="Nomor WhatsApp (08xx)"><input class="f" id="nr" placeholder="Nomor rumah (contoh: 12)" maxlength="12"><input class="f" id="rt" inputmode="numeric" placeholder="RT (contoh: 03)" maxlength="6"><input class="f" id="kd" placeholder="Kode undangan" style="text-transform:uppercase"><button class="btn" data-a="claim">Verifikasi rumah</button><p class="mt" style="text-align:center"><a href="#" data-a="out" style="color:var(--ac)">Keluar</a></p></div>`}
+function revHtml(f){return `<div style="margin:6px 0 10px"><b>${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" "+L("ulasan","reviews")+")":L("Belum ada ulasan","No reviews yet")}</b>`+S.rev.map(r=>`<div style="padding:6px 0;border-top:1px solid var(--bd)"><span style="color:#f5b301">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span> <span class="mt">${esc((r.bp&&r.bp.name)||L("Warga","Resident"))}</span>${r.comment?`<div>${esc(r.comment)}</div>`:""}</div>`).join("")+"</div>"}
+function card(p){const s=p.profiles||{};return `<div class="pc" data-a="open" data-i="${p.id}"><div class="im${p.photo?"":" ph"}">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:(p.kind==="jasa"?"🔧":"🛍️")}</div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">${rp(p.price)}<small>/${esc(p.unit)}</small></div><div class="ps">${s.rating_count?"⭐ "+s.rating_avg+" · ":""}${p.sold||0} ${L("terjual","sold")}</div><div class="ps">📍 ${esc(s.store_name)}${s.house?" · "+esc(s.house):""}</div></div></div>`}
+function vAuth(){return `<div class="au">${langSw()}<h1>Pasar Tetangga</h1><p class="mt">${L("Marketplace UMKM warga perumahan","Marketplace for neighbourhood businesses")}</p><input class="f" id="em" type="email" placeholder="Email"><input class="f" id="pw" type="password" placeholder="${L("Kata sandi (min. 6 karakter)","Password (min. 6 characters)")}"><button class="btn" data-a="${S.signup?"signup":"login"}">${S.signup?L("Daftar","Sign up"):L("Masuk","Sign in")}</button><p class="mt" style="text-align:center"><a href="#" data-a="sw" style="color:var(--ac)">${S.signup?L("Sudah punya akun? Masuk","Have an account? Sign in"):L("Belum punya akun? Daftar","No account? Sign up")}</a></p><p class="mt" style="text-align:center"><a href="#" data-a="guest" style="color:var(--ac)">← ${L("Lihat sebagai tamu","Browse as guest")}</a></p></div>`}
+function vClaim(){return `<div class="au">${langSw()}<h1>${L("Satu langkah lagi","One more step")}</h1><p class="mt">${L("Masukkan kode undangan rumah dari pengurus.","Enter the house invite code from your admin.")}</p><input class="f" id="nm" placeholder="${L("Nama lengkap","Full name")}"><input class="f" id="wa" type="tel" placeholder="${L("Nomor WhatsApp (08xx)","WhatsApp number (08xx)")}"><input class="f" id="nr" placeholder="${L("Nomor rumah (contoh: 12)","House number (e.g. 12)")}" maxlength="12"><input class="f" id="rt" inputmode="numeric" placeholder="${L("RT (contoh: 03)","RT (e.g. 03)")}" maxlength="6"><input class="f" id="kd" placeholder="${L("Kode undangan","Invite code")}" style="text-transform:uppercase"><button class="btn" data-a="claim">${L("Verifikasi rumah","Verify house")}</button><p class="mt" style="text-align:center"><a href="#" data-a="out" style="color:var(--ac)">${L("Keluar","Sign out")}</a></p></div>`}
  function vHome(){
  const cats=["Semua","Makanan","Minuman","Sembako","Kebutuhan Rumah","Lainnya","Jasa"];
  const items=S.prods.map(card);
  
- return `<div class="hd"><div class="tt"><b>Pasar Tetangga</b><div style="font-size:12px;opacity:.85">Belanja dari tetangga sendiri</div></div><div class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7480" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="q" type="search" placeholder="Cari produk, jasa, atau toko..." value="${esc(S.q)}"></div></div>
- <div class="chips ${S.q?"":"fit"}">${cats.map(c=>`<button class="chip ${!S.q&&S.cat===c&&S.tab==="home"?"on":""}" data-a="cat" data-c="${c}">${c}</button>`).join("")}</div>
+ return `<div class="hd"><div class="tt"><b>Pasar Tetangga</b><div style="font-size:12px;opacity:.85">${L("Belanja dari tetangga sendiri","Shop from your own neighbours")}</div>${langSw()}</div><div class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7480" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="q" type="search" placeholder="${L("Cari produk, jasa, atau toko...","Search products, services or shops...")}" value="${esc(S.q)}"></div></div>
+ <div class="chips ${S.q?"":"fit"}">${cats.map(c=>`<button class="chip ${!S.q&&S.cat===c&&S.tab==="home"?"on":""}" data-a="cat" data-c="${c}">${C(c)}</button>`).join("")}</div>
  ${instCard()}
- ${S.q?"":`<div class="ban"><div><b>Belanja hemat dari tetangga</b><span>Produk segar, harga bersahabat, antar langsung ke rumah.</span></div><svg viewBox="0 0 160 120"><ellipse cx="82" cy="104" rx="56" ry="8" fill="rgba(0,0,0,.14)"/><circle cx="60" cy="34" r="17" fill="#fff"/><circle cx="54" cy="30" r="2.4" fill="#1a1f24"/><circle cx="66" cy="30" r="2.4" fill="#1a1f24"/><path d="M52 40q8 7 16 0" stroke="#1a1f24" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M34 104c0-24 12-38 26-38s26 14 26 38z" fill="#9e0b10"/><path d="M82 74l30-18" stroke="#9e0b10" stroke-width="13" stroke-linecap="round"/><circle cx="114" cy="54" r="8" fill="#fff"/><path d="M104 62h34l-5 34h-24z" fill="#fff"/><path d="M110 62a11 11 0 0 1 22 0" stroke="#fff" stroke-width="6" fill="none"/><path d="M112 78h18M112 86h18" stroke="#d7141a" stroke-width="4" stroke-linecap="round"/></svg></div>`}
- <h2>${S.tab==="jasa"?"Jasa warga":S.q?"Hasil pencarian":"Rekomendasi buat Anda"}</h2>
- ${S.prods.length?mas(items):'<div class="mt" style="text-align:center;padding:30px">Belum ada produk.</div>'}
- ${S.more?'<div style="padding:16px"><button class="btn o" data-a="more">Muat lebih banyak</button></div>':""}`;
+ ${S.q?"":`<div class="ban"><div><b>${L("Belanja hemat dari tetangga","Save by shopping nearby")}</b><span>${L("Produk segar, harga bersahabat, antar langsung ke rumah.","Fresh products, friendly prices, delivered to your door.")}</span></div><svg viewBox="0 0 160 120"><ellipse cx="82" cy="104" rx="56" ry="8" fill="rgba(0,0,0,.14)"/><circle cx="60" cy="34" r="17" fill="#fff"/><circle cx="54" cy="30" r="2.4" fill="#1a1f24"/><circle cx="66" cy="30" r="2.4" fill="#1a1f24"/><path d="M52 40q8 7 16 0" stroke="#1a1f24" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M34 104c0-24 12-38 26-38s26 14 26 38z" fill="#9e0b10"/><path d="M82 74l30-18" stroke="#9e0b10" stroke-width="13" stroke-linecap="round"/><circle cx="114" cy="54" r="8" fill="#fff"/><path d="M104 62h34l-5 34h-24z" fill="#fff"/><path d="M110 62a11 11 0 0 1 22 0" stroke="#fff" stroke-width="6" fill="none"/><path d="M112 78h18M112 86h18" stroke="#d7141a" stroke-width="4" stroke-linecap="round"/></svg></div>`}
+ <h2>${S.tab==="jasa"?L("Jasa warga","Neighbour services"):S.q?L("Hasil pencarian","Search results"):L("Rekomendasi buat Anda","Recommended for you")}</h2>
+ ${S.prods.length?mas(items):`<div class="mt" style="text-align:center;padding:30px">${L("Belum ada produk.","No products yet.")}</div>`}
+ ${S.more?`<div style="padding:16px"><button class="btn o" data-a="more">${L("Muat lebih banyak","Load more")}</button></div>`:""}`;
 }
 const nkol=()=>innerWidth>=1350?5:innerWidth>=1100?4:innerWidth>=900?3:2;
 const mas=items=>{const c=Array.from({length:nkol()},()=>[]);items.forEach((x,i)=>c[i%c.length].push(x));return `<div class="mas">${c.map(k=>`<div class="mc">${k.join("")}</div>`).join("")}</div>`};
 let lk=nkol();addEventListener("resize",()=>{if(nkol()!==lk){lk=nkol();if(!(S.sheet&&S.sheet.t==="m")&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))draw()}});
-const ST={baru:"Menunggu",proses:"Dikemas",antar:"Diproses",selesai:"Selesai",batal:"Dibatalkan"};
-const NX={baru:["proses","Terima & proses"],proses:["antar","Sudah diantar / siap ambil"],antar:["selesai","Tandai selesai"]};
+const ST={get baru(){return L("Menunggu","Waiting")},get proses(){return L("Dikemas","Packing")},get antar(){return L("Diproses","On the way")},get selesai(){return L("Selesai","Completed")},get batal(){return L("Dibatalkan","Cancelled")}};
+const NX={get baru(){return ["proses",L("Terima & proses","Accept & process")]},get proses(){return ["antar",L("Sudah diantar / siap ambil","Delivered / ready")]},get antar(){return ["selesai",L("Tandai selesai","Mark as done")]}};
 function vOrders(){
  const me=S.sess.user.id,toko=!!S.prof.store_name,jual=toko&&S.os==="jual",buy=!jual,oc=S.oc||"baru";
  const mine=S.orders.filter(o=>(jual?o.seller:o.buyer)===me);
- const CAT=[["baru","Pesanan saya","🧾",o=>o.status==="baru"],["proses","Dikemas","📦",o=>o.status==="proses"],["antar","Diproses","🛵",o=>o.status==="antar"],["selesai","Selesai","✅",o=>o.status==="selesai"||o.status==="batal"],["ulasan","Ulasan","⭐",o=>o.status==="selesai"&&(buy||!!S.myrev[o.id])]];
+ const CAT=[["baru",L("Pesanan saya","My orders"),"🧾",o=>o.status==="baru"],["proses",L("Dikemas","Packing"),"📦",o=>o.status==="proses"],["antar",L("Diproses","On the way"),"🛵",o=>o.status==="antar"],["selesai",L("Selesai","Completed"),"✅",o=>o.status==="selesai"||o.status==="batal"],["ulasan",L("Ulasan","Reviews"),"⭐",o=>o.status==="selesai"&&(buy||!!S.myrev[o.id])]];
  const num=k=>k==="selesai"?0:k==="ulasan"?(buy?mine.filter(o=>o.status==="selesai"&&!S.myrev[o.id]).length:0):mine.filter(o=>o.status===k).length;
  const list=mine.filter(CAT.find(c=>c[0]===oc)[3]);
  const masuk=S.orders.filter(o=>o.seller===me&&o.status==="baru").length;
  const stars=o=>{const u=S.myrev[o.id];return oc==="ulasan"&&u?`<div style="margin-top:8px"><span style="color:#f5a300">${"★".repeat(u.rating)}${"☆".repeat(5-u.rating)}</span>${u.comment?`<div>${esc(u.comment)}</div>`:""}</div>`:""};
- const cards=list.map(o=>{const items=o.order_items||[];const nx=!buy&&NX[o.status];const who=buy?(o.sp&&o.sp.store_name):((o.bp&&o.bp.name)+" · "+((o.bp&&o.bp.house)||"")+(o.bp&&o.bp.rt?" RT "+o.bp.rt:"")+(o.bp&&o.bp.no_rumah?" No. "+o.bp.no_rumah:""));return `<div class="card"><div class="row"><b>#${o.id} · ${esc(who)}</b><span class="bd">${ST[o.status]}</span></div><div class="mt">${items.map(i=>i.qty+"× "+esc(i.name)).join(", ")}</div>${o.note?`<div style="margin:4px 0;white-space:pre-wrap">📝 ${esc(o.note)}</div>`:""}<div class="mt">${o.mode==="antar"?"🛵 Diantar":"🏃 Ambil sendiri"} · ${new Date(o.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><div class="row otot"><span class="mt">Total</span><b>${rp(o.total)}</b></div><div class="oact"><button class="btn o" data-a="chat" data-s="${buy?o.seller:o.buyer}">💬 Chat</button><button class="btn o" data-a="wa" data-i="${o.id}">WA</button>${!buy&&o.status==="baru"?`<button class="btn o tolak" data-a="adv" data-i="${o.id}" data-s="batal">Tolak</button>`:""}${nx?`<button class="btn" data-a="adv" data-i="${o.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}${buy&&o.status==="baru"?`<button class="btn o lebar" data-a="adv" data-i="${o.id}" data-s="batal">Batalkan</button>`:""}${buy&&o.status==="selesai"&&!S.myrev[o.id]?`<button class="btn lebar" data-a="rate" data-i="${o.id}" data-s="${o.seller}">⭐ Beri ulasan</button>`:""}</div>${stars(o)}</div>`}).join("");
- return `<div class="hd"><b>Pesanan</b></div>${toko?`<div class="osw"><button class="${buy?"on":""}" data-a="os" data-v="beli">Belanja saya</button><button class="${jual?"on":""}" data-a="os" data-v="jual">Pesanan masuk${masuk?`<i>${masuk}</i>`:""}</button></div>`:""}
- <div class="otab">${CAT.map(c=>`<button class="${oc===c[0]?"on":""}" data-a="oc" data-v="${c[0]}"><span>${c[2]}${num(c[0])?`<i>${num(c[0])}</i>`:""}</span>${c[1]}</button>`).join("")}</div>`+(cards||`<div class="mt" style="text-align:center;padding:40px 16px">Belum ada pesanan di kategori ini.</div>`)+`<div style="padding:16px"><button class="btn o" data-a="out">Keluar (${esc(S.prof.name)})</button></div>`;
+ const cards=list.map(o=>{const items=o.order_items||[];const nx=!buy&&NX[o.status];const who=buy?(o.sp&&o.sp.store_name):((o.bp&&o.bp.name)+" · "+((o.bp&&o.bp.house)||"")+(o.bp&&o.bp.rt?" RT "+o.bp.rt:"")+(o.bp&&o.bp.no_rumah?" No. "+o.bp.no_rumah:""));return `<div class="card"><div class="row"><b>#${o.id} · ${esc(who)}</b><span class="bd">${ST[o.status]}</span></div><div class="mt">${items.map(i=>i.qty+"× "+esc(i.name)).join(", ")}</div>${o.note?`<div style="margin:4px 0;white-space:pre-wrap">📝 ${esc(o.note)}</div>`:""}<div class="mt">${o.mode==="antar"?"🛵 "+L("Diantar","Delivery"):"🏃 "+L("Ambil sendiri","Pick up")} · ${new Date(o.created_at).toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><div class="row otot"><span class="mt">Total</span><b>${rp(o.total)}</b></div><div class="oact"><button class="btn o" data-a="chat" data-s="${buy?o.seller:o.buyer}">💬 Chat</button><button class="btn o" data-a="wa" data-i="${o.id}">WA</button>${!buy&&o.status==="baru"?`<button class="btn o tolak" data-a="adv" data-i="${o.id}" data-s="batal">${L("Tolak","Reject")}</button>`:""}${nx?`<button class="btn" data-a="adv" data-i="${o.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}${buy&&o.status==="baru"?`<button class="btn o lebar" data-a="adv" data-i="${o.id}" data-s="batal">${L("Batalkan","Cancel")}</button>`:""}${buy&&o.status==="selesai"&&!S.myrev[o.id]?`<button class="btn lebar" data-a="rate" data-i="${o.id}" data-s="${o.seller}">⭐ ${L("Beri ulasan","Write a review")}</button>`:""}</div>${stars(o)}</div>`}).join("");
+ return `<div class="hd"><b>${L("Pesanan","Orders")}</b></div>${toko?`<div class="osw"><button class="${buy?"on":""}" data-a="os" data-v="beli">${L("Belanja saya","My purchases")}</button><button class="${jual?"on":""}" data-a="os" data-v="jual">${L("Pesanan masuk","Incoming orders")}${masuk?`<i>${masuk}</i>`:""}</button></div>`:""}
+ <div class="otab">${CAT.map(c=>`<button class="${oc===c[0]?"on":""}" data-a="oc" data-v="${c[0]}"><span>${c[2]}${num(c[0])?`<i>${num(c[0])}</i>`:""}</span>${c[1]}</button>`).join("")}</div>`+(cards||`<div class="mt" style="text-align:center;padding:40px 16px">${L("Belum ada pesanan di kategori ini.","No orders in this category.")}</div>`)+`<div style="padding:16px"><button class="btn o" data-a="out">${L("Keluar","Sign out")} (${esc(S.prof.name)})</button></div>`;
 }
 async function loadShop(seller){
  const r=await sb.from("profiles").select("store_name,name,house,rating_avg,rating_count").eq("id",seller).maybeSingle();
@@ -425,12 +434,12 @@ async function loadShop(seller){
  S.shop={seller:seller,prof:r.data,prods:q.data||[]};draw();
 }
 function vShop(){
- if(!S.shop)return '<div class="mt" style="text-align:center;padding:40px">Memuat toko...</div>';
+ if(!S.shop)return `<div class="mt" style="text-align:center;padding:40px">${L("Memuat toko...","Loading shop...")}</div>`;
  const f=S.shop.prof||{},list=S.shop.prods,items=list.map(card);
- return `<div class="hd"><button class="x2" style="color:#fff;font-size:22px;padding:0" data-a="shopback">←</button> <b>${esc(f.store_name||"Toko")}</b></div>
- <div class="card" style="margin-top:14px"><div class="row"><div class="av" style="width:50px;height:50px;font-size:20px">${esc((f.store_name||"T").charAt(0).toUpperCase())}</div><div style="flex:1"><b style="font-size:17px">${esc(f.store_name||"Toko")}</b><div class="mt">${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" ulasan)":"Belum ada ulasan"}${f.house?" · "+esc(f.house):""}</div><div class="mt">${list.length} produk</div></div>${S.sess&&S.shop.seller!==S.sess.user.id?`<button class="chatb" data-a="chat" data-s="${S.shop.seller}">💬 Chat</button>`:""}</div></div>
- <h2>Semua produk</h2>
- ${list.length?mas(items):'<div class="mt" style="text-align:center;padding:30px">Toko ini belum punya produk aktif.</div>'}`;
+ return `<div class="hd"><button class="x2" style="color:#fff;font-size:22px;padding:0" data-a="shopback">←</button> <b>${esc(f.store_name||L("Toko","Shop"))}</b></div>
+ <div class="card" style="margin-top:14px"><div class="row"><div class="av" style="width:50px;height:50px;font-size:20px">${esc((f.store_name||"T").charAt(0).toUpperCase())}</div><div style="flex:1"><b style="font-size:17px">${esc(f.store_name||L("Toko","Shop"))}</b><div class="mt">${f.rating_count?"⭐ "+f.rating_avg+" ("+f.rating_count+" "+L("ulasan","reviews")+")":L("Belum ada ulasan","No reviews yet")}${f.house?" · "+esc(f.house):""}</div><div class="mt">${list.length} ${L("produk","products")}</div></div>${S.sess&&S.shop.seller!==S.sess.user.id?`<button class="chatb" data-a="chat" data-s="${S.shop.seller}">💬 Chat</button>`:""}</div></div>
+ <h2>${L("Semua produk","All products")}</h2>
+ ${list.length?mas(items):`<div class="mt" style="text-align:center;padding:30px">${L("Toko ini belum punya produk aktif.","This shop has no active products yet.")}</div>`}`;
 }
 function rangeSet(r){
  S.fr=r;const now=new Date();let a=new Date(now),b=new Date(now);
@@ -442,27 +451,27 @@ function rangeSet(r){
  S.f1=iso(a);S.f2=iso(b);
 }
 function vStore(){
- if(!S.prof.store_name)return `<div class="hd"><b>Toko Saya</b></div><div style="height:14px"></div><div class="card"><b>Buka toko</b><p class="mt">Semua warga bisa jualan. Tentukan nama toko Anda.</p><input class="f" id="sn" placeholder="Nama toko (contoh: Dapur Bu Sari)"><button class="btn" data-a="mkstore">Buka toko</button></div>`;
+ if(!S.prof.store_name)return `<div class="hd"><b>${L("Toko Saya","My Shop")}</b></div><div style="height:14px"></div><div class="card"><b>${L("Buka toko","Open a shop")}</b><p class="mt">${L("Semua warga bisa jualan. Tentukan nama toko Anda.","Every resident can sell. Choose your shop name.")}</p><input class="f" id="sn" placeholder="${L("Nama toko (contoh: Dapur Bu Sari)","Shop name (e.g. Sari's Kitchen)")}"><button class="btn" data-a="mkstore">${L("Buka toko","Open a shop")}</button></div>`;
  const me=S.sess.user.id;
  const done=S.orders.filter(o=>o.seller===me&&o.status==="selesai"&&String(o.created_at).slice(0,10)>=S.f1&&String(o.created_at).slice(0,10)<=S.f2);
  const om=done.reduce((a,o)=>a+o.total,0),pc=done.reduce((a,o)=>a+(o.order_items||[]).reduce((x,i)=>x+i.qty,0),0);
- const rng=[["hari","Hari ini"],["minggu","Minggu ini"],["bulan","Bulan ini"],["lalu","Bulan lalu"]];
+ const rng=[["hari",L("Hari ini","Today")],["minggu",L("Minggu ini","This week")],["bulan",L("Bulan ini","This month")],["lalu",L("Bulan lalu","Last month")]];
  return `<div class="hd"><b>${esc(S.prof.store_name)}</b><div style="font-size:12px;opacity:.85">${esc(S.prof.house)}</div></div>
- <h2>Rekap penjualan</h2>
+ <h2>${L("Rekap penjualan","Sales summary")}</h2>
  <div class="chips" style="padding-top:0">${rng.map(r=>`<button class="chip ${S.fr===r[0]?"on":""}" data-a="rng" data-r="${r[0]}">${r[1]}</button>`).join("")}</div>
  <div style="display:flex;gap:8px;padding:10px 16px 0"><input class="f" type="date" id="d1" value="${S.f1}"><input class="f" type="date" id="d2" value="${S.f2}"></div>
- <div class="card"><div class="sg2"><div><span class="mt">Omzet</span><b>${rp(om)}</b></div><div><span class="mt">Pesanan selesai</span><b>${done.length}</b></div><div><span class="mt">Produk terjual</span><b>${pc}</b></div><div><span class="mt">Rata-rata / pesanan</span><b>${done.length?rp(Math.round(om/done.length)):"Rp0"}</b></div></div></div>
- <h2>Tambah produk / jasa</h2><div class="card">
- <input class="f" id="np" placeholder="Nama produk / jasa"><input class="f" id="nh" type="number" placeholder="Harga (Rp)"><input class="f" id="nu" placeholder="Satuan (porsi, kg, jam...)">
- <select class="f" id="nk"><option value="produk">Produk</option><option value="jasa">Jasa</option></select>
- <select class="f" id="nc">${["Makanan","Minuman","Sembako","Kebutuhan Rumah","Lainnya"].map(c=>`<option>${c}</option>`).join("")}</select>
- <textarea class="f" id="nd" rows="2" placeholder="Deskripsi (opsional)"></textarea>
- <label class="mt">Foto <input class="f" id="nf" type="file" accept="image/*"></label>
- <button class="btn" data-a="addp">Tambah</button></div>
- <h2>Produk saya</h2>`+(S.mine.length?S.mine.map(p=>`<div class="card row"><div><b>${esc(p.name)}</b><div class="mt">${rp(p.price)}/${esc(p.unit)} · ${p.sold||0} terjual · ${p.active?"aktif":"nonaktif"}</div></div><span><button class="btn s o" data-a="edit" data-i="${p.id}">✏️ Edit</button><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Sembunyikan":"Tampilkan"}</button></span></div>`).join(""):'<div class="mt" style="padding:0 16px">Belum ada produk.</div>');
+ <div class="card"><div class="sg2"><div><span class="mt">${L("Omzet","Revenue")}</span><b>${rp(om)}</b></div><div><span class="mt">${L("Pesanan selesai","Completed orders")}</span><b>${done.length}</b></div><div><span class="mt">${L("Produk terjual","Items sold")}</span><b>${pc}</b></div><div><span class="mt">${L("Rata-rata / pesanan","Average / order")}</span><b>${done.length?rp(Math.round(om/done.length)):"Rp0"}</b></div></div></div>
+ <h2>${L("Tambah produk / jasa","Add product / service")}</h2><div class="card">
+ <input class="f" id="np" placeholder="${L("Nama produk / jasa","Product / service name")}"><input class="f" id="nh" type="number" placeholder="${L("Harga (Rp)","Price (Rp)")}"><input class="f" id="nu" placeholder="${L("Satuan (porsi, kg, jam...)","Unit (portion, kg, hour...)")}">
+ <select class="f" id="nk"><option value="produk">${L("Produk","Product")}</option><option value="jasa">${L("Jasa","Service")}</option></select>
+ <select class="f" id="nc">${["Makanan","Minuman","Sembako","Kebutuhan Rumah","Lainnya"].map(c=>`<option value="${c}">${C(c)}</option>`).join("")}</select>
+ <textarea class="f" id="nd" rows="2" placeholder="${L("Deskripsi (opsional)","Description (optional)")}"></textarea>
+ <label class="mt">${L("Foto","Photo")} <input class="f" id="nf" type="file" accept="image/*"></label>
+ <button class="btn" data-a="addp">${L("Tambah","Add")}</button></div>
+ <h2>${L("Produk saya","My products")}</h2>`+(S.mine.length?S.mine.map(p=>`<div class="card"><div><b>${esc(p.name)}</b><div class="mt">${rp(p.price)}/${esc(p.unit)} · ${p.sold||0} ${L("terjual","sold")} · ${p.active?L("aktif","active"):L("nonaktif","inactive")}</div></div><div class="oact"><button class="btn o" data-a="edit" data-i="${p.id}">✏️ Edit</button><button class="btn o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?L("Sembunyikan","Hide"):L("Tampilkan","Show")}</button></div></div>`).join(""):`<div class="mt" style="padding:0 16px">${L("Belum ada produk.","No products yet.")}</div>`);
 }
 function vAdmin(){
- return `<div class="hd"><b>Admin</b></div><h2>Kode rumah</h2>`+S.houses.map(h=>`<div class="card row"><span><b>${esc(h.house_no)}</b> · ${esc(h.code)}</span><span class="mt">terpakai ${h.used}/${h.max_uses}</span></div>`).join("")+`<h2>Produk terbaru</h2>`+S.mod.map(p=>`<div class="card row"><span><b>${esc(p.name)}</b><div class="mt">${esc((p.profiles||{}).store_name)} · ${p.active?"aktif":"disembunyikan"}</div></span><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?"Sembunyikan":"Tampilkan"}</button></div>`).join("");
+ return `<div class="hd"><b>Admin</b></div><h2>${L("Kode rumah","House codes")}</h2>`+S.houses.map(h=>`<div class="card row"><span><b>${esc(h.house_no)}</b> · ${esc(h.code)}</span><span class="mt">${L("terpakai","used")} ${h.used}/${h.max_uses}</span></div>`).join("")+`<h2>${L("Produk terbaru","Latest products")}</h2>`+S.mod.map(p=>`<div class="card row"><span><b>${esc(p.name)}</b><div class="mt">${esc((p.profiles||{}).store_name)} · ${p.active?L("aktif","active"):L("disembunyikan","hidden")}</div></span><button class="btn s o" data-a="tgl" data-i="${p.id}" data-v="${p.active}">${p.active?L("Sembunyikan","Hide"):L("Tampilkan","Show")}</button></div>`).join("");
 }
 const IC={trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',back:'<path d="M20 12H5M11 5l-7 7 7 7"/>',cart:'<circle cx="10" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2.5l2.5 12h10l2.5-9H6.5"/>',cam:'<path d="M4 8h4l2-2h4l2 2h4v11H4z"/><circle cx="12" cy="13" r="3"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',heart:'<path d="M12 20S3 14.5 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 14.5 12 20 12 20z"/>',store:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',chat:'<path d="M4 5h16v11H10l-5 4v-4H4zM8 10.5h.01M12 10.5h.01M16 10.5h.01"/>'};
 const ic=(n,z)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none">${IC[n]}</svg>`;
@@ -474,58 +483,58 @@ function sheetHtml(){
  if(s.t==="d"){
   const p=S.pm[s.i],f=p.profiles||{},own=S.sess&&p.seller===S.sess.user.id,star=f.rating_count?f.rating_avg:null,unit=String(p.unit||"");
   return `<div class="ov"><div class="pd"><div class="pdsc">
-  <div class="pdimg">${p.photo?`<img src="${esc(p.photo)}" alt="">`:(p.kind==="jasa"?"🔧":"🛍️")}<div class="dtop"><button data-a="close" aria-label="Kembali">${ic("back",24)}</button><button data-a="cart" aria-label="Keranjang">${ic("cart",24)}${cnt()?`<i>${cnt()}</i>`:""}</button></div><span class="pddot"></span><span class="dcount">${ic("cam",14)} 1/1</span></div>
+  <div class="pdimg">${p.photo?`<img src="${esc(p.photo)}" alt="">`:(p.kind==="jasa"?"🔧":"🛍️")}<div class="dtop"><button data-a="close" aria-label="${L("Kembali","Back")}">${ic("back",24)}</button><button data-a="cart" aria-label="${L("Keranjang","Cart")}">${ic("cart",24)}${cnt()?`<i>${cnt()}</i>`:""}</button></div><span class="pddot"></span><span class="dcount">${ic("cam",14)} 1/1</span></div>
   <div class="pdbody"><h3 class="dtitle">${esc(p.name)}</h3>
-  <div class="pdm">${star?`<span><span class="st">★</span> <b>${star}</b></span><span class="sep"></span>`:""}<span>Terjual ${p.sold||0} • ${esc(f.store_name||"Toko")}</span></div>
+  <div class="pdm">${star?`<span><span class="st">★</span> <b>${star}</b></span><span class="sep"></span>`:""}<span>${L("Terjual","Sold")} ${p.sold||0} • ${esc(f.store_name||L("Toko","Shop"))}</span></div>
   <div class="dprice">${rp(p.price)}<small> /${esc(unit.charAt(0).toUpperCase()+unit.slice(1))}</small></div>
-  <div class="pdm"><a data-a="revs">${star?`<span class="st">★</span> <b>${star}</b> (${f.rating_count} ulasan)`:"Belum ada ulasan"}</a><span class="sep"></span><span style="display:flex;align-items:center;gap:6px">${ic("bag",15)} Terjual ${p.sold||0}</span><button class="pdfav${isFav(p.id)?" on":""}" data-a="fav" data-i="${p.id}" aria-label="Favorit">${ic("heart",18)}</button></div>
+  <div class="pdm"><a data-a="revs">${star?`<span class="st">★</span> <b>${star}</b> (${f.rating_count} ${L("ulasan","reviews")})`:L("Belum ada ulasan","No reviews yet")}</a><span class="sep"></span><span style="display:flex;align-items:center;gap:6px">${ic("bag",15)} ${L("Terjual","Sold")} ${p.sold||0}</span><button class="pdfav${isFav(p.id)?" on":""}" data-a="fav" data-i="${p.id}" aria-label="Favorit">${ic("heart",18)}</button></div>
   ${S.showRev?revHtml(f):""}
-  <div class="pdsell" data-a="shop" data-s="${p.seller}"><div class="av">${ic("store",28)}</div><div style="flex:1;min-width:0"><b>${esc(f.store_name||"Toko")}</b> <span style="color:var(--ac)">${ic("check",15)}</span><div class="mt">📍 ${f.house?esc(f.house)+" • ":""}Perumahan Tetangga</div></div>${own?"":`<button class="chatb" data-a="chat" data-s="${p.seller}" data-p="${p.id}">${ic("chat",18)} Chat</button>`}</div>
-  ${p.description?`<div class="pdh">Deskripsi</div><div style="white-space:pre-wrap;color:var(--mu)">${esc(p.description)}</div>`:""}
-  <div class="pdq"><b>Jumlah</b><span class="qt"><button data-a="dq" data-d="-1" aria-label="Kurangi" ${S.dq<2?"disabled":""}>−</button><b>${S.dq}</b><button data-a="dq" data-d="1" aria-label="Tambah">+</button></span></div>
+  <div class="pdsell" data-a="shop" data-s="${p.seller}"><div class="av">${ic("store",28)}</div><div style="flex:1;min-width:0"><b>${esc(f.store_name||L("Toko","Shop"))}</b> <span style="color:var(--ac)">${ic("check",15)}</span><div class="mt">📍 ${f.house?esc(f.house)+" • ":""}${L("Perumahan Tetangga","Neighbourhood")}</div></div>${own?"":`<button class="chatb" data-a="chat" data-s="${p.seller}" data-p="${p.id}">${ic("chat",18)} Chat</button>`}</div>
+  ${p.description?`<div class="pdh">${L("Deskripsi","Description")}</div><div style="white-space:pre-wrap;color:var(--mu)">${esc(p.description)}</div>`:""}
+  <div class="pdq"><b>${L("Jumlah","Quantity")}</b><span class="qt"><button data-a="dq" data-d="-1" aria-label="Kurangi" ${S.dq<2?"disabled":""}>−</button><b>${S.dq}</b><button data-a="dq" data-d="1" aria-label="Tambah">+</button></span></div>
   </div></div>
-  <div class="pdbuy"><button class="btn white" data-a="add" data-i="${p.id}">${ic("cart",22)}<span>Tambah ke<br>Keranjang</span></button><button class="btn" data-a="buynow" data-i="${p.id}">Beli Sekarang</button></div></div></div>`;
+  <div class="pdbuy"><button class="btn white" data-a="add" data-i="${p.id}">${ic("cart",22)}<span>${L("Tambah ke","Add to")}<br>${L("Keranjang","Cart")}</span></button><button class="btn" data-a="buynow" data-i="${p.id}">${L("Beli Sekarang","Buy Now")}</button></div></div></div>`;
  }else if(s.t==="c"){
   const groups={};
   Object.entries(S.cart).forEach(([k,c])=>{(groups[c.p.seller]=groups[c.p.seller]||[]).push([k,c])});
   const total=sub(),nSel=Object.keys(S.cart).filter(k=>S.sel[k]!==false).length,cap=u=>esc(String(u||"").charAt(0).toUpperCase()+String(u||"").slice(1));
   const opt=(m,i,t,d)=>`<button class="${S.mode===m?"on":""}" data-a="mode" data-m="${m}"><span class="kav">${i}</span><span style="flex:1;min-width:0"><b>${t}</b><span class="mt">${d}</span></span><span style="color:var(--ac)">${S.mode===m?"◉":"○"}</span></button>`;
-  return `<div class="ov"><div class="pd kr"><div class="khead"><button data-a="close" aria-label="Kembali">${ic("back",24)}</button><div style="flex:1"><b style="font-size:21px">Keranjang Saya</b><div style="font-size:13px;opacity:.9">${cnt()} item dari tetangga</div></div><button data-a="clearcart" aria-label="Hapus semua">${ic("trash",24)}</button></div>
-  <div class="pdsc kbody">${Object.entries(groups).map(([seller,list])=>{const f=list[0][1].p.profiles||{};return `<div class="kc"><div class="row" data-a="shop" data-s="${seller}" style="cursor:pointer;padding-bottom:10px"><span class="kav">${ic("store",22)}</span><div style="flex:1;min-width:0"><b>${esc(f.store_name||"Toko")}${f.house?" • "+esc(f.house):""}</b><div class="mt">📍 Perumahan Tetangga</div></div><span class="bd">Tetangga</span></div>
+  return `<div class="ov"><div class="pd kr"><div class="khead"><button data-a="close" aria-label="${L("Kembali","Back")}">${ic("back",24)}</button><div style="flex:1"><b style="font-size:21px">${L("Keranjang Saya","My Cart")}</b><div style="font-size:13px;opacity:.9">${cnt()} ${L("item dari tetangga","item(s) from neighbours")}</div></div><button data-a="clearcart" aria-label="Hapus semua">${ic("trash",24)}</button></div>
+  <div class="pdsc kbody">${Object.entries(groups).map(([seller,list])=>{const f=list[0][1].p.profiles||{};return `<div class="kc"><div class="row" data-a="shop" data-s="${seller}" style="cursor:pointer;padding-bottom:10px"><span class="kav">${ic("store",22)}</span><div style="flex:1;min-width:0"><b>${esc(f.store_name||L("Toko","Shop"))}${f.house?" • "+esc(f.house):""}</b><div class="mt">📍 ${L("Perumahan Tetangga","Neighbourhood")}</div></div><span class="bd">${L("Tetangga","Neighbour")}</span></div>
    ${list.map(([k,c])=>`<div class="ki"><input type="checkbox" data-a="sel" data-i="${k}" ${S.sel[k]!==false?"checked":""}>${c.p.photo?`<img src="${esc(c.p.photo)}" alt="">`:'<div class="cph" style="display:grid;place-items:center;font-size:30px;background:var(--acs)">🛍️</div>'}<div style="flex:1;min-width:0"><b>${esc(c.p.name)}</b><div class="mt">/${cap(c.p.unit)}</div><b style="color:var(--ac)">${rp(c.p.price)}</b></div><span class="kq"><button data-a="cq" data-i="${k}" data-d="-1" aria-label="Kurangi">−</button><b>${c.q}</b><button data-a="cq" data-i="${k}" data-d="1" aria-label="Tambah">+</button></span><button class="ktr" data-a="del" data-i="${k}" aria-label="Hapus">${ic("trash",18)}</button></div>`).join("")}</div>
-   <div class="kc"><h4>📝 Catatan untuk penjual</h4><textarea class="note" id="cn-${seller}" rows="2" maxlength="300" placeholder="Contoh: nanasnya yang manis ya, potong kecil">${esc(S.cnote[seller]||"")}</textarea></div>`}).join("")}
-  <div class="kc"><h4>Cara Pengambilan</h4><div class="mode2">${opt("antar","🏠","Antar ke rumah","Gratis ongkir se-perumahan")}${opt("ambil","🛍️","Ambil sendiri","Ambil di rumah penjual")}</div></div>
-  <div class="kc"><h4>Ringkasan Belanja</h4><div class="row"><span class="mt">Subtotal (${nSel} item)</span><span>${rp(total)}</span></div><div class="row" style="margin-top:6px"><span class="mt">Ongkir</span><span class="free">🚚 GRATIS</span></div><div class="dline" style="margin:10px 0"></div><div class="row"><b>Total Bayar</b><b style="font-size:21px;color:var(--ac)">${rp(total)}</b></div><div class="kinfo">ⓘ Bayar langsung ke penjual saat pesanan diterima</div></div></div>
+   <div class="kc"><h4>📝 ${L("Catatan untuk penjual","Note to seller")}</h4><textarea class="note" id="cn-${seller}" rows="2" maxlength="300" placeholder="${L("Contoh: nanasnya yang manis ya, potong kecil","e.g. sweet ones please, cut small")}">${esc(S.cnote[seller]||"")}</textarea></div>`}).join("")}
+  <div class="kc"><h4>${L("Cara Pengambilan","Delivery method")}</h4><div class="mode2">${opt("antar","🏠",L("Antar ke rumah","Home delivery"),L("Gratis ongkir se-perumahan","Free within the estate"))}${opt("ambil","🛍️",L("Ambil sendiri","Pick up"),L("Ambil di rumah penjual","At the seller's house"))}</div></div>
+  <div class="kc"><h4>${L("Ringkasan Belanja","Order summary")}</h4><div class="row"><span class="mt">Subtotal (${nSel} item)</span><span>${rp(total)}</span></div><div class="row" style="margin-top:6px"><span class="mt">${L("Ongkir","Delivery fee")}</span><span class="free">🚚 ${L("GRATIS","FREE")}</span></div><div class="dline" style="margin:10px 0"></div><div class="row"><b>${L("Total Bayar","Total to pay")}</b><b style="font-size:21px;color:var(--ac)">${rp(total)}</b></div><div class="kinfo">ⓘ ${L("Bayar langsung ke penjual saat pesanan diterima","Pay the seller directly when you receive the order")}</div></div></div>
   <div class="pdbuy"><button class="btn" style="padding:15px" data-a="order">Checkout →</button></div></div></div>`;
  }else if(s.t==="x"){
-  b=`<div style="text-align:center;padding:20px 0"><div style="font-size:56px">✅</div><h3>Pesanan terkirim!</h3><p class="mt">Penjual sudah diberi tahu. Pantau statusnya di tab Pesanan.</p><button class="btn" data-a="close">Tutup</button></div>`;
+  b=`<div style="text-align:center;padding:20px 0"><div style="font-size:56px">✅</div><h3>${L("Pesanan terkirim!","Order sent!")}</h3><p class="mt">${L("Penjual sudah diberi tahu. Pantau statusnya di tab Pesanan.","The seller has been notified. Track it in the Orders tab.")}</p><button class="btn" data-a="close">${L("Tutup","Close")}</button></div>`;
  }else if(s.t==="n"){
-  b=`<div class="row"><h3 style="margin:0">Notifikasi</h3><button class="x2" data-a="close">✕</button></div>
-  ${pushOK()&&!S.push?'<button class="btn o" data-a="perm">🔔 Aktifkan notifikasi pop-up</button>':""}
-  ${S.notifs.length?S.notifs.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>${esc(n.title)}</b><div>${esc(n.body)}</div><div class="mt">${new Date(n.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>`).join(""):'<p class="mt">Belum ada notifikasi.</p>'}`;
+  b=`<div class="row"><h3 style="margin:0">${L("Notifikasi","Notifications")}</h3><button class="x2" data-a="close">✕</button></div>
+  ${pushOK()&&!S.push?`<button class="btn o" data-a="perm">🔔 ${L("Aktifkan notifikasi pop-up","Turn on pop-up notifications")}</button>`:""}
+  ${S.notifs.length?S.notifs.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>${esc(n.title)}</b><div>${esc(n.body)}</div><div class="mt">${new Date(n.created_at).toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>`).join(""):`<p class="mt">${L("Belum ada notifikasi.","No notifications yet.")}</p>`}`;
  }else if(s.t==="m"){
   b=`<div class="row"><h3 style="margin:0">💬 ${esc(s.n)}</h3><button class="x2" data-a="close">✕</button></div>
-  ${s.pid&&S.pm[s.pid]?`<div class="mt" style="margin-top:8px">Bertanya tentang: <b>${esc(S.pm[s.pid].name)}</b></div>`:""}
+  ${s.pid&&S.pm[s.pid]?`<div class="mt" style="margin-top:8px">${L("Bertanya tentang","Asking about")}: <b>${esc(S.pm[s.pid].name)}</b></div>`:""}
   <div class="msgs" id="msgs">${msgsHtml()}</div>
-  <div class="cbar"><input class="f" id="mi" placeholder="Tulis pesan..." style="margin:0"><button class="btn s" id="sendb" data-a="send" style="margin:0;padding:11px 16px">Kirim</button></div>`;
+  <div class="cbar"><input class="f" id="mi" placeholder="${L("Tulis pesan...","Write a message...")}" style="margin:0"><button class="btn s" id="sendb" data-a="send" style="margin:0;padding:11px 16px">${L("Kirim","Send")}</button></div>`;
  }else if(s.t==="i"){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  b=`<div class="row"><h3 style="margin:0">Pasang aplikasi</h3><button class="x2" data-a="close">✕</button></div>`+(ios?'<ol style="line-height:1.9"><li>Buka alamat ini di <b>Safari</b>.</li><li>Ketuk <b>Bagikan</b> di bawah layar.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</li></ol>':'<ol style="line-height:1.9"><li>Ketuk menu <b>⋮</b> di pojok kanan atas browser.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b>.</li></ol>');
+  b=`<div class="row"><h3 style="margin:0">${L("Pasang aplikasi","Install app")}</h3><button class="x2" data-a="close">✕</button></div>`+(S.lang==="en"?'<ol style="line-height:1.9"><li>'+(ios?'Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b>.</li><li>Choose <b>Add to Home Screen</b>.':'Tap the <b>⋮</b> menu.</li><li>Choose <b>Install app</b> or <b>Add to home screen</b>.</li><li>Tap <b>Install</b>.')+'</li></ol>':ios?'<ol style="line-height:1.9"><li>Buka alamat ini di <b>Safari</b>.</li><li>Ketuk <b>Bagikan</b> di bawah layar.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>${L("Tambah","Add")}</b>.</li></ol>':'<ol style="line-height:1.9"><li>Ketuk menu <b>⋮</b> di pojok kanan atas browser.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b>.</li></ol>');
  }else if(s.t==="r"){
-  b=`<h3 style="margin-top:0">Beri ulasan</h3><div style="text-align:center">${[1,2,3,4,5].map(n=>`<button class="star" data-a="star" data-n="${n}">${n<=S.rstar?"★":"☆"}</button>`).join("")}</div>
-  <textarea class="f" id="rc" rows="2" placeholder="Ceritakan pengalaman Anda (opsional)">${esc(S.rc)}</textarea>
-  <button class="btn" data-a="sendrv" data-i="${s.o}" data-s="${s.s}">Kirim ulasan</button>`;
+  b=`<h3 style="margin-top:0">${L("Beri ulasan","Write a review")}</h3><div style="text-align:center">${[1,2,3,4,5].map(n=>`<button class="star" data-a="star" data-n="${n}">${n<=S.rstar?"★":"☆"}</button>`).join("")}</div>
+  <textarea class="f" id="rc" rows="2" placeholder="${L("Ceritakan pengalaman Anda (opsional)","Tell us about your experience (optional)")}">${esc(S.rc)}</textarea>
+  <button class="btn" data-a="sendrv" data-i="${s.o}" data-s="${s.s}">${L("Kirim ulasan","Submit review")}</button>`;
  }else if(s.t==="e"){
   const p=S.mine.find(x=>x.id===s.i)||{};
-  b=`<div class="row"><h3 style="margin:0">Edit produk</h3><button class="x2" data-a="close">✕</button></div>
-  <input class="f" id="ep" value="${esc(p.name)}" placeholder="Nama produk / jasa">
-  <input class="f" id="eh" type="number" value="${p.price}" placeholder="Harga (Rp)">
-  <input class="f" id="eu" value="${esc(p.unit)}" placeholder="Satuan">
-  <select class="f" id="ek"><option value="produk" ${p.kind==="produk"?"selected":""}>Produk</option><option value="jasa" ${p.kind==="jasa"?"selected":""}>Jasa</option></select>
-  <select class="f" id="ec">${["Makanan","Minuman","Sembako","Kebutuhan Rumah","Lainnya"].map(c=>`<option ${p.category===c?"selected":""}>${c}</option>`).join("")}</select>
-  <textarea class="f" id="ed" rows="2" placeholder="Deskripsi (opsional)">${esc(p.description||"")}</textarea>
-  <label class="mt">Ganti foto <input class="f" id="ef" type="file" accept="image/*"></label>
-  <button class="btn" data-a="saveedit" data-i="${s.i}">Simpan perubahan</button>`;
+  b=`<div class="row"><h3 style="margin:0">${L("Edit produk","Edit product")}</h3><button class="x2" data-a="close">✕</button></div>
+  <input class="f" id="ep" value="${esc(p.name)}" placeholder="${L("Nama produk / jasa","Product / service name")}">
+  <input class="f" id="eh" type="number" value="${p.price}" placeholder="${L("Harga (Rp)","Price (Rp)")}">
+  <input class="f" id="eu" value="${esc(p.unit)}" placeholder="${L("Satuan","Unit")}">
+  <select class="f" id="ek"><option value="produk" ${p.kind==="produk"?"selected":""}>${L("Produk","Product")}</option><option value="jasa" ${p.kind==="jasa"?"selected":""}>${L("Jasa","Service")}</option></select>
+  <select class="f" id="ec">${["Makanan","Minuman","Sembako","Kebutuhan Rumah","Lainnya"].map(c=>`<option value="${c}" ${p.category===c?"selected":""}>${C(c)}</option>`).join("")}</select>
+  <textarea class="f" id="ed" rows="2" placeholder="${L("Deskripsi (opsional)","Description (optional)")}">${esc(p.description||"")}</textarea>
+  <label class="mt">${L("Ganti foto","Change photo")} <input class="f" id="ef" type="file" accept="image/*"></label>
+  <button class="btn" data-a="saveedit" data-i="${s.i}">${L("Simpan perubahan","Save changes")}</button>`;
  }
  return `<div class="ov" data-a="close"><div class="sh" data-stop="1">${b}</div></div>`;
 }
@@ -537,11 +546,11 @@ function sheetHtml(){
  const t=S.tab;
  a.dataset.t=t;
  a.innerHTML=t==="orders"?vOrders():t==="chat"?vChat():t==="toko"?vShop():t==="store"?vStore():t==="admin"?vAdmin():vHome();
- const tabs=S.sess?[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["orders","🧾","Pesanan"],["chat","💬","Chat"],["store","🏪","Toko Saya"]]:[["home","🏠","Beranda"],["jasa","🔧","Jasa"],["login","🔑","Masuk"]];
+ const tabs=S.sess?[["home","🏠",L("Beranda","Home")],["jasa","🔧",L("Jasa","Services")],["orders","🧾",L("Pesanan","Orders")],["chat","💬","Chat"],["store","🏪",L("Toko Saya","My Shop")]]:[["home","🏠",L("Beranda","Home")],["jasa","🔧",L("Jasa","Services")],["login","🔑",L("Masuk","Sign in")]];
  if(S.prof&&S.prof.role==="admin")tabs.push(["admin","🛡️","Admin"]);
  n.innerHTML="<div>"+tabs.map(x=>`<button class="${t===x[0]?"on":""}" data-a="tab" data-t="${x[0]}"><b>${x[1]}${x[0]==="chat"&&unreadN()?`<i class="nb">${unreadN()}</i>`:""}</b>${x[2]}</button>`).join("")+"</div>";
- $("bell").innerHTML=!S.sess?"":`<button class="cartb" data-a="cart" aria-label="Keranjang">🛒${cnt()?`<i>${cnt()}</i>`:""}</button><button data-a="bell" aria-label="Notifikasi">🔔${S.unread?`<i>${S.unread}</i>`:""}</button>`;
- $("bar").innerHTML=cnt()&&(t==="home"||t==="jasa"||t==="toko")?`<div class="bar"><button data-a="cart"><span>🛒 ${cnt()} item</span><span>${rp(sub())} · Lihat keranjang</span></button></div>`:"";
+ $("bell").innerHTML=!S.sess?"":`<button class="cartb" data-a="cart" aria-label="${L("Keranjang","Cart")}">🛒${cnt()?`<i>${cnt()}</i>`:""}</button><button data-a="bell" aria-label="Notifikasi">🔔${S.unread?`<i>${S.unread}</i>`:""}</button>`;
+ $("bar").innerHTML=cnt()&&(t==="home"||t==="jasa"||t==="toko")?`<div class="bar"><button data-a="cart"><span>🛒 ${cnt()} item</span><span>${rp(sub())} · ${L("Lihat keranjang","View cart")}</span></button></div>`:"";
  const sc=document.querySelector(".pdsc"),top=sc?sc.scrollTop:0,key=sc?sc.className:"";
  $("sheet").innerHTML=sheetHtml();
  const sn=document.querySelector(".pdsc");if(sn&&sn.className===key)sn.scrollTop=top;
@@ -554,13 +563,14 @@ document.addEventListener("click",async ev=>{
  if(t.dataset.a==="close"&&ev.target.closest("[data-stop]")&&!ev.target.closest("button"))return;
  const d=t.dataset,a=d.a;ev.preventDefault();
  try{
+ if(a==="lang"){S.lang=d.v;try{localStorage.setItem("lang",d.v)}catch(e){}document.documentElement.lang=d.v;return draw()}
  if(a==="sw"){S.signup=!S.signup;return draw()}
  if(a==="gologin"){S.wantAuth=true;S.sheet=null;S.signup=false;S.view="auth";return draw()}
  if(a==="guest"){S.wantAuth=false;return after()}
  if(a==="login"){const r=await sb.auth.signInWithPassword({email:v("em"),password:v("pw")});if(err(r.error))return;S.sess=r.data.session;return after()}
- if(a==="signup"){const r=await sb.auth.signUp({email:v("em"),password:v("pw")});if(err(r.error))return;if(!r.data.session)return alert("Cek email Anda untuk konfirmasi, lalu masuk.");S.sess=r.data.session;return after()}
+ if(a==="signup"){const r=await sb.auth.signUp({email:v("em"),password:v("pw")});if(err(r.error))return;if(!r.data.session)return alert(L("Cek email Anda untuk konfirmasi, lalu masuk.","Check your email to confirm, then sign in."));S.sess=r.data.session;return after()}
  if(a==="out"){await pushCart();await dropPush();await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;resetCart();return after()}
- if(a==="claim"){if(!v("nm")||!v("nr")||!v("rt")||!v("kd"))return alert("Lengkapi nama, nomor rumah, RT, dan kode undangan.");const r=await sb.rpc("claim_house",{p_code:v("kd"),p_name:v("nm"),p_wa:v("wa"),p_rumah:v("nr"),p_rt:v("rt")});if(err(r.error))return;return after()}
+ if(a==="claim"){if(!v("nm")||!v("nr")||!v("rt")||!v("kd"))return alert(L("Lengkapi nama, nomor rumah, RT, dan kode undangan.","Fill in name, house number, RT and invite code."));const r=await sb.rpc("claim_house",{p_code:v("kd"),p_name:v("nm"),p_wa:v("wa"),p_rumah:v("nr"),p_rt:v("rt")});if(err(r.error))return;return after()}
  if(a==="tab"){if(d.t==="login"){S.wantAuth=true;S.view="auth";return draw()}S.tab=d.t;S.q="";S.cat="Semua";return tabLoad()}
  if(a==="cat"){if(d.c==="Jasa"){S.tab="jasa";S.cat="Semua"}else{S.tab="home";S.cat=d.c}await load(true);return draw()}
  if(a==="more"){S.page++;await load(false);return draw()}
@@ -568,15 +578,15 @@ document.addEventListener("click",async ev=>{
  else if(a==="bell"){S.sheet={t:"n"};draw();const ids=S.notifs.filter(n=>!n.read).map(n=>n.id);if(ids.length){await sb.from("notifications").update({read:true}).in("id",ids);S.notifs.forEach(n=>n.read=true);S.unread=0}}
  else if(a==="perm"){await enablePush()}
  else if(a==="pg"){
-  if(ip){ip.prompt();const r=await ip.userChoice;ip=null;if(r.outcome==="accepted"){try{localStorage.setItem("instX",String(Date.now()+31536e7))}catch(x){}drawPasang('<div style="font-size:56px">✅</div><h2 style="margin:8px 0">Berhasil dipasang!</h2><p>Buka <b>Pasar Tetangga</b> dari ikon di layar utama HP Anda.</p>')}}
-  else{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);drawPasang(ios?'<ol><li>Buka alamat ini di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li></ol>':'<ol><li>Ketuk menu <b>⋮</b> (titik tiga) di pojok kanan atas browser.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b>.</li></ol><p style="font-size:13px;opacity:.85">Kalau sudah terpasang, cari ikon Pasar Tetangga di layar utama.</p>')}
+  if(ip){ip.prompt();const r=await ip.userChoice;ip=null;if(r.outcome==="accepted"){try{localStorage.setItem("instX",String(Date.now()+31536e7))}catch(x){}drawPasang('<div style="font-size:56px">✅</div><h2 style="margin:8px 0">'+L("Berhasil dipasang!","Installed!")+'</h2><p>'+L("Buka Pasar Tetangga dari ikon di layar utama HP Anda.","Open Pasar Tetangga from the icon on your home screen.")+'</p>')}}
+  else{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);drawPasang(S.lang==="en"?(ios?'<ol><li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b>.</li><li>Choose <b>Add to Home Screen</b>.</li></ol>':'<ol><li>Tap the <b>⋮</b> menu.</li><li>Choose <b>Install app</b> or <b>Add to home screen</b>.</li></ol>'):ios?'<ol><li>Buka alamat ini di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>${L("Tambah","Add")}</b>.</li></ol>':'<ol><li>Ketuk menu <b>⋮</b> (titik tiga) di pojok kanan atas browser.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b>.</li></ol><p style="font-size:13px;opacity:.85">Kalau sudah terpasang, cari ikon Pasar Tetangga di layar utama.</p>')}
   return}
  else if(a==="pgx"){$("pasang").dataset.off="1";$("pasang").innerHTML="";return}
  else if(a==="inst"){if(ip){ip.prompt();const r=await ip.userChoice;ip=null;if(r.outcome==="accepted"){try{localStorage.setItem("instX",String(Date.now()+31536e7))}catch(x){}}}else S.sheet={t:"i"}}
  else if(a==="instx"){try{localStorage.setItem("instX",String(Date.now()))}catch(x){}}
  else if(a==="rate"){S.rstar=5;S.rc="";S.sheet={t:"r",o:+d.i,s:d.s}}
  else if(a==="star"){S.rc=v("rc");S.rstar=+d.n}
- else if(a==="sendrv"){const r=await sb.from("reviews").insert({order_id:+d.i,seller:d.s,rating:S.rstar,comment:v("rc")||null});if(err(r.error))return;S.myrev[d.i]={rating:S.rstar,comment:v("rc")};S.sheet=null;toast("Terima kasih!","Ulasan Anda terkirim.")}
+ else if(a==="sendrv"){const r=await sb.from("reviews").insert({order_id:+d.i,seller:d.s,rating:S.rstar,comment:v("rc")||null});if(err(r.error))return;S.myrev[d.i]={rating:S.rstar,comment:v("rc")};S.sheet=null;toast(L("Terima kasih!","Thank you!"),L("Ulasan Anda terkirim.","Your review was sent."))}
  else if(a==="shop"){S.sheet=null;if(S.tab!=="toko")S.back=S.tab;S.tab="toko";S.shop=null;draw();window.scrollTo(0,0);await loadShop(d.s)}
  else if(a==="shopback"){S.tab=S.back||"home";return tabLoad()}
  else if(a==="sort"){S.ss=d.r}
@@ -592,16 +602,16 @@ document.addEventListener("click",async ev=>{
  else if(a==="fav"){const i=+d.i;try{localStorage.setItem("fav",JSON.stringify(isFav(i)?favs().filter(x=>x!==i):favs().concat(i)))}catch(x){}}
  else if(a==="chat"&&!S.sess){S.wantAuth=true;S.sheet=null;S.view="auth"}
  else if(a==="dq")S.dq=Math.max(1,S.dq+ +d.d);
- else if(a==="add"||a==="buynow"){if(!S.sess){S.wantAuth=true;S.sheet=null;S.view="auth";return draw()}const p=S.pm[d.i],c=S.cart[d.i]||{p:p,q:0};c.q+=S.dq;S.cart[d.i]=c;S.sel[d.i]=true;S.sheet=a==="buynow"?{t:"c"}:null;if(a==="add")toast("Masuk keranjang",p.name)}
+ else if(a==="add"||a==="buynow"){if(!S.sess){S.wantAuth=true;S.sheet=null;S.view="auth";return draw()}const p=S.pm[d.i],c=S.cart[d.i]||{p:p,q:0};c.q+=S.dq;S.cart[d.i]=c;S.sel[d.i]=true;S.sheet=a==="buynow"?{t:"c"}:null;if(a==="add")toast(L("Masuk keranjang","Added to cart"),p.name)}
  else if(a==="sel")S.sel[d.i]=t.checked;
  else if(a==="del"){delete S.cart[d.i];delete S.sel[d.i];if(!cnt())S.sheet=null}
- else if(a==="clearcart"){if(!confirm("Hapus semua isi keranjang?"))return;S.cart={};S.sel={};S.cnote={};S.sheet=null}
- else if(a==="cart"){if(!cnt()){toast("Keranjang kosong","Pilih produk dulu, lalu ketuk keranjang.");return}S.sheet={t:"c"}}
+ else if(a==="clearcart"){if(!confirm(L("Hapus semua isi keranjang?","Empty the cart?")))return;S.cart={};S.sel={};S.cnote={};S.sheet=null}
+ else if(a==="cart"){if(!cnt()){toast(L("Keranjang kosong","Cart is empty"),L("Pilih produk dulu, lalu ketuk keranjang.","Pick a product first, then tap the cart."));return}S.sheet={t:"c"}}
  else if(a==="cq"){S.cart[d.i].q+=+d.d;if(S.cart[d.i].q<1){delete S.cart[d.i];delete S.sel[d.i]}if(!cnt())S.sheet=null}
  else if(a==="mode")S.mode=d.m;
  else if(a==="order"){
   const by={};Object.entries(S.cart).filter(([k])=>S.sel[k]!==false).forEach(([,c])=>(by[c.p.seller]=by[c.p.seller]||[]).push(c));
-  if(!Object.keys(by).length)return alert("Pilih minimal satu item dulu.");
+  if(!Object.keys(by).length)return alert(L("Pilih minimal satu item dulu.","Select at least one item first."));
   let lost=false;
   for(const s in by){const tot=by[s].reduce((x,c)=>x+c.q*c.p.price,0),row={seller:s,mode:S.mode,total:tot},note=(S.cnote[s]||"").trim();
    let r1=await sb.from("orders").insert(note?{...row,note}:row).select().single();
@@ -610,31 +620,31 @@ document.addEventListener("click",async ev=>{
    const r2=await sb.from("order_items").insert(by[s].map(c=>({order_id:r1.data.id,product_id:c.p.id,name:c.p.name,price:c.p.price,qty:c.q})));
    if(err(r2.error))return}
   Object.keys(S.cart).forEach(k=>{if(S.sel[k]!==false){delete S.cart[k];delete S.sel[k]}});
-  S.cnote={};S.os="beli";S.oc="baru";S.sheet={t:"x"};if(lost)alert("Pesanan terkirim, tetapi catatan belum ikut. Sampaikan lewat Chat, dan minta pengurus menambahkan kolom note di database.")}
- else if(a==="wa"){const r=await sb.rpc("order_contact",{oid:+d.i});if(err(r.error))return;if(!r.data)return alert("Nomor tidak tersedia.");let n=String(r.data).replace(/\D/g,"").replace(/^0/,"62");window.open("https://wa.me/"+n,"_blank");return}
+  S.cnote={};S.os="beli";S.oc="baru";S.sheet={t:"x"};if(lost)alert(L("Pesanan terkirim, tetapi catatan belum ikut. Sampaikan lewat Chat, dan minta pengurus menambahkan kolom note di database.","Order sent, but the note was not included. Send it via Chat."))}
+ else if(a==="wa"){const r=await sb.rpc("order_contact",{oid:+d.i});if(err(r.error))return;if(!r.data)return alert(L("Nomor tidak tersedia.","Number not available."));let n=String(r.data).replace(/\D/g,"").replace(/^0/,"62");window.open("https://wa.me/"+n,"_blank");return}
  else if(a==="os"){S.os=d.v;S.oc="baru"}
  else if(a==="oc")S.oc=d.v;
  else if(a==="adv"){
-  if(d.s==="batal"&&!confirm("Batalkan pesanan ini?"))return;
+  if(d.s==="batal"&&!confirm(L("Batalkan pesanan ini?","Cancel this order?")))return;
   t.disabled=true;
   let r=await sb.rpc("ubah_status",{p_id:+d.i,p_status:d.s});
-  if(r.error&&r.error.code==="PGRST202"){r=await sb.from("orders").update({status:d.s}).eq("id",+d.i).select("id");if(!r.error&&!(r.data&&r.data.length))r={error:{message:"Status tidak bisa diubah karena izin database. Jalankan status.sql di Supabase."}}}
+  if(r.error&&r.error.code==="PGRST202"){r=await sb.from("orders").update({status:d.s}).eq("id",+d.i).select("id");if(!r.error&&!(r.data&&r.data.length))r={error:{message:L("Status tidak bisa diubah karena izin database. Jalankan status.sql di Supabase.","Status could not be changed (database permission).")}}}
   if(err(r.error)){t.disabled=false;return}
-  toast("Status diperbarui","Pesanan #"+d.i+": "+ST[d.s]);return tabLoad()}
+  toast(L("Status diperbarui","Status updated"),L("Pesanan","Order")+" #"+d.i+": "+ST[d.s]);return tabLoad()}
  else if(a==="mkstore"){const n=v("sn");if(!n)return;const r=await sb.from("profiles").update({store_name:n}).eq("id",S.sess.user.id);if(err(r.error))return;S.prof.store_name=n;return tabLoad()}
  else if(a==="addp"){
-  const n=v("np"),h=+v("nh");if(!n||!h)return alert("Isi nama dan harga.");
+  const n=v("np"),h=+v("nh");if(!n||!h)return alert(L("Isi nama dan harga.","Enter a name and price."));
   let photo=null;const f=$("nf").files[0];
   if(f){const b=await shrink(f),path=S.sess.user.id+"/"+Date.now()+".jpg";const u=await sb.storage.from("produk").upload(path,b,{contentType:"image/jpeg"});if(err(u.error))return;photo=sb.storage.from("produk").getPublicUrl(path).data.publicUrl}
   const r=await sb.from("products").insert({name:n,price:h,unit:v("nu")||"item",kind:$("nk").value,category:$("nc").value,description:v("nd"),photo:photo});if(err(r.error))return;return tabLoad()}
  else if(a==="edit"){S.sheet={t:"e",i:+d.i}}
  else if(a==="saveedit"){
-  const nm=v("ep"),hg=+v("eh");if(!nm||!(hg>0))return alert("Nama dan harga harus diisi.");
+  const nm=v("ep"),hg=+v("eh");if(!nm||!(hg>0))return alert(L("Nama dan harga harus diisi.","Name and price are required."));
   const upd={name:nm,price:hg,unit:v("eu")||"item",kind:$("ek").value,category:$("ec").value,description:v("ed")};
   const fl=$("ef").files[0];
   if(fl){const bl=await shrink(fl),pt=S.sess.user.id+"/"+Date.now()+".jpg";const u=await sb.storage.from("produk").upload(pt,bl,{contentType:"image/jpeg"});if(err(u.error))return;upd.photo=sb.storage.from("produk").getPublicUrl(pt).data.publicUrl}
   const r=await sb.from("products").update(upd).eq("id",+d.i);if(err(r.error))return;
-  S.sheet=null;await loadMine();toast("Tersimpan","Produk berhasil diperbarui.")}
+  S.sheet=null;await loadMine();toast(L("Tersimpan","Saved"),L("Produk berhasil diperbarui.","Product updated."))}
  else if(a==="tgl"){const r=await sb.from("products").update({active:d.v!=="true"}).eq("id",+d.i);if(err(r.error))return;return tabLoad()}
  }catch(x){err(x)}
  draw();
