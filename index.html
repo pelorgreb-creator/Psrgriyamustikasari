@@ -525,7 +525,7 @@ const isFav=i=>favs().includes(i);
 function recHtml(p){
  const skor=x=>(x.seller===p.seller?2:0)+(x.kind===p.kind?1:0);
  const l=(S.prods||[]).filter(x=>x.id!==p.id).sort((a,b)=>skor(b)-skor(a)).slice(0,6);
- return l.length?`<div class="pdrec"><div class="pdh">${L("Mungkin Anda juga suka","You may also like")}</div><div class="mas">${[0,1].map(k=>`<div class="mc">${l.filter((x,i)=>i%2===k).map(card).join("")}</div>`).join("")}</div></div>`:"";
+ return l.length?`<div class="pdrec"><div class="pdh">${L("Belanja lainnya yuk","Shop for more")}</div><div class="mas">${[0,1].map(k=>`<div class="mc">${l.filter((x,i)=>i%2===k).map(card).join("")}</div>`).join("")}</div></div>`:"";
 }
 function sheetHtml(){
  const s=S.sheet;if(!s)return "";
