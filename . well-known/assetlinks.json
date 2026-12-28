@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.workers.grimusc8no6.psrgriyamustikasari.twa",
+      "sha256_cert_fingerprints": [
+        "49:0D:49:26:49:8C:02:42:39:61:FC:D3:05:ED:B0:F4:C7:46:F0:49:CE:33:BD:72:D4:81:C3:B2:EA:9A:97:DB"
+      ]
+    }
+  }
+]
