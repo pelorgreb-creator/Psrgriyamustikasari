@@ -229,6 +229,9 @@ nav button b{display:inline-block;width:28px}nav button.on{background:var(--acs)
 #resi .rh{text-align:center;margin-bottom:10px;font-size:16px}#resi hr{border:0;border-top:1px dashed #999;margin:10px 0}
 #resi .ra{display:flex;gap:8px;margin-top:14px}#resi .ra .btn{flex:1;margin:0}#resi .btn.o{background:#fff}
 @media print{body{padding:0!important;background:#fff!important}body>*:not(#resi){display:none!important}#resi{position:static;background:none;padding:0;display:block}#resi .rk{max-width:80mm;max-height:none;overflow:visible;border-radius:0;padding:0;margin:0 auto}#resi .ra{display:none}}
+#sandi{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#sandi .sk{background:var(--card);color:var(--tx);border-radius:16px;padding:18px;width:100%;max-width:340px}
+#sandi h3{margin:0 0 12px}#sandi .f{margin-bottom:10px}#sandi label{display:block;margin-bottom:12px}#sandi .btn{width:100%;margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -287,7 +290,7 @@ document.addEventListener("visibilitychange",()=>{if(!S.sess)return;if(document.
 try{S.lang=localStorage.getItem("lang")==="en"?"en":"id"}catch(e){S.lang="id"}
 function L(i,e){return S.lang==="en"?e:i}
 const loc=()=>L("id-ID","en-GB");
-const C=c=>S.lang==="en"?({Semua:"All",Makanan:"Food",Minuman:"Drinks",Sembako:"Groceries","Kebutuhan Rumah":"Household",Lainnya:"Other",Jasa:"Services"})[c]||c:c;
+const C=c=>S.lang==="en"?({Semua:"All",Makanan:"Food",Minuman:"Drinks",Sembako:"Groceries","Kebutuhan Rumah":"Household",Lainnya:"Other",Pakaian:"Clothing","Peralatan Dapur":"Kitchenware",Olahraga:"Sports",Perkebunan:"Plantation",Gadget:"Gadgets",Kecantikan:"Beauty",Jasa:"Services"})[c]||c:c;
 const langSw=()=>`<div class="lang" role="group" aria-label="Bahasa / Language">${["id","en"].map(x=>`<button class="${S.lang===x?"on":""}" data-a="lang" data-v="${x}">${x==="id"?"🇮🇩 ID":"🇬🇧 EN"}</button>`).join("")}</div>`;
 const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -415,7 +418,7 @@ function card(p){const s=p.profiles||{};return `<div class="pc" data-a="open" da
 function vAuth(){return `<div class="au">${langSw()}<h1>Pasar Tetangga</h1><p class="mt">${L("Marketplace UMKM warga perumahan","Marketplace for neighbourhood businesses")}</p><input class="f" id="em" type="email" placeholder="Email"><input class="f" id="pw" type="password" placeholder="${L("Kata sandi (min. 6 karakter)","Password (min. 6 characters)")}"><button class="btn" data-a="${S.signup?"signup":"login"}">${S.signup?L("Daftar","Sign up"):L("Masuk","Sign in")}</button><p class="mt" style="text-align:center"><a href="#" data-a="sw" style="color:var(--ac)">${S.signup?L("Sudah punya akun? Masuk","Have an account? Sign in"):L("Belum punya akun? Daftar","No account? Sign up")}</a></p><p class="mt" style="text-align:center"><a href="#" data-a="guest" style="color:var(--ac)">← ${L("Lihat sebagai tamu","Browse as guest")}</a></p></div>`}
 function vClaim(){return `<div class="au">${langSw()}<h1>${L("Satu langkah lagi","One more step")}</h1><p class="mt">${L("Masukkan kode undangan rumah dari pengurus.","Enter the house invite code from your admin.")}</p><input class="f" id="nm" placeholder="${L("Nama lengkap","Full name")}"><input class="f" id="wa" type="tel" placeholder="${L("Nomor WhatsApp (08xx)","WhatsApp number (08xx)")}"><input class="f" id="nr" placeholder="${L("Nomor rumah (contoh: 12)","House number (e.g. 12)")}" maxlength="12"><input class="f" id="rt" inputmode="numeric" placeholder="${L("RT (contoh: 03)","RT (e.g. 03)")}" maxlength="6"><input class="f" id="kd" placeholder="${L("Kode undangan","Invite code")}" style="text-transform:uppercase"><button class="btn" data-a="claim">${L("Verifikasi rumah","Verify house")}</button><p class="mt" style="text-align:center"><a href="#" data-a="out" style="color:var(--ac)">${L("Keluar","Sign out")}</a></p></div>`}
  function vHome(){
- const cats=["Semua","Makanan","Minuman","Sembako","Kebutuhan Rumah","Lainnya","Jasa"];
+ const cats=["Semua","Makanan","Minuman","Sembako","Kebutuhan Rumah","Pakaian","Peralatan Dapur","Olahraga","Perkebunan","Gadget","Kecantikan","Lainnya","Jasa"];
  const items=S.prods.map(card);
  
  return `<div class="hd"><div class="tt"><b>Pasar Tetangga</b><div style="font-size:12px;opacity:.85">${L("Belanja dari tetangga sendiri","Shop from your own neighbours")}</div>${langSw()}</div><div class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7480" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="q" type="search" placeholder="${L("Cari produk, jasa, atau toko...","Search products, services or shops...")}" value="${esc(S.q)}"></div></div>
@@ -459,6 +462,26 @@ function bukaResi(id){
  e.onclick=ev=>{if(ev.target===e)e.remove()};
  document.body.appendChild(e);
 }
+function bukaSandi(){
+ const e=document.createElement("div");e.id="sandi";
+ e.innerHTML=`<div class="sk"><h3>${L("Ganti kata sandi","Change password")}</h3>
+ <input class="f" type="password" autocomplete="new-password" placeholder="${L("Kata sandi baru (min. 6 karakter)","New password (min. 6 characters)")}">
+ <input class="f" type="password" autocomplete="new-password" placeholder="${L("Ulangi kata sandi baru","Repeat new password")}">
+ <label class="mt"><input type="checkbox"> ${L("Tampilkan sandi","Show password")}</label>
+ <button class="btn">${L("Simpan","Save")}</button><button class="btn o">${L("Batal","Cancel")}</button></div>`;
+ const [p1,p2,lihat]=e.querySelectorAll("input"),[simpan,batal]=e.querySelectorAll("button");
+ lihat.onchange=()=>p1.type=p2.type=lihat.checked?"text":"password";
+ batal.onclick=()=>e.remove();
+ simpan.onclick=async()=>{
+  if(p1.value.length<6)return alert(L("Kata sandi minimal 6 karakter.","Password must be at least 6 characters."));
+  if(p1.value!==p2.value)return alert(L("Kedua kata sandi tidak sama.","Passwords do not match."));
+  simpan.disabled=true;
+  let r;try{r=await sb.auth.updateUser({password:p1.value})}catch(x){r={error:x}}
+  if(r.error){simpan.disabled=false;return alert(r.error.message)}
+  e.remove();toast(L("Berhasil","Success"),L("Kata sandi sudah diganti.","Your password has been changed."));
+ };
+ document.body.appendChild(e);
+}
 function vOrders(){
  const me=S.sess.user.id,toko=!!S.prof.store_name,jual=toko&&S.os==="jual",buy=!jual,oc=S.oc||"baru";
  const mine=S.orders.filter(o=>(jual?o.seller:o.buyer)===me);
@@ -469,7 +492,7 @@ function vOrders(){
  const stars=o=>{const u=S.myrev[o.id];return oc==="ulasan"&&u?`<div style="margin-top:8px"><span style="color:#f5a300">${"★".repeat(u.rating)}${"☆".repeat(5-u.rating)}</span>${u.comment?`<div>${esc(u.comment)}</div>`:""}</div>`:""};
  const cards=list.map(o=>{const items=o.order_items||[];const nx=!buy&&NX[o.status];const who=buy?(o.sp&&o.sp.store_name):((o.bp&&o.bp.name)+" · "+((o.bp&&o.bp.house)||"")+(o.bp&&o.bp.rt?" RT "+o.bp.rt:"")+(o.bp&&o.bp.no_rumah?" No. "+o.bp.no_rumah:""));return `<div class="card"><div class="row"><b>#${o.id} · ${esc(who)}</b><span class="bd">${ST[o.status]}</span></div>${buy?`<div class="mt">${items.map(i=>i.qty+"× "+esc(i.name)).join(", ")}</div>`:`<div class="odet" data-a="resi" data-i="${o.id}">${barisItem(items)}<div class="mt">🖨️ ${L("Ketuk untuk cetak resi","Tap to print receipt")}</div></div>`}${o.note?`<div style="margin:4px 0;white-space:pre-wrap">📝 ${esc(o.note)}</div>`:""}<div class="mt">${o.mode==="antar"?"🛵 "+L("Diantar","Delivery"):"🏃 "+L("Ambil sendiri","Pick up")} · ${new Date(o.created_at).toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div><div class="row otot"><span class="mt">Total</span><b>${rp(o.total)}</b></div><div class="oact"><button class="btn o" data-a="chat" data-s="${buy?o.seller:o.buyer}">💬 Chat</button><button class="btn o" data-a="wa" data-i="${o.id}">WA</button>${!buy&&o.status==="baru"?`<button class="btn o tolak" data-a="adv" data-i="${o.id}" data-s="batal">${L("Tolak","Reject")}</button>`:""}${nx?`<button class="btn" data-a="adv" data-i="${o.id}" data-s="${nx[0]}">${nx[1]}</button>`:""}${buy&&o.status==="baru"?`<button class="btn o lebar" data-a="adv" data-i="${o.id}" data-s="batal">${L("Batalkan","Cancel")}</button>`:""}${buy&&o.status==="selesai"&&!S.myrev[o.id]?`<button class="btn lebar" data-a="rate" data-i="${o.id}" data-s="${o.seller}">⭐ ${L("Beri ulasan","Write a review")}</button>`:""}</div>${stars(o)}</div>`}).join("");
  return `<div class="hd"><b>${L("Pesanan","Orders")}</b></div>${toko?`<div class="osw"><button class="${buy?"on":""}" data-a="os" data-v="beli">${L("Belanja saya","My purchases")}</button><button class="${jual?"on":""}" data-a="os" data-v="jual">${L("Pesanan masuk","Incoming orders")}${masuk?`<i>${masuk}</i>`:""}</button></div>`:""}
- <div class="otab">${CAT.map(c=>`<button class="${oc===c[0]?"on":""}" data-a="oc" data-v="${c[0]}"><span>${c[2]}${num(c[0])?`<i>${num(c[0])}</i>`:""}</span>${c[1]}</button>`).join("")}</div>`+(cards||`<div class="mt" style="text-align:center;padding:40px 16px">${L("Belum ada pesanan di kategori ini.","No orders in this category.")}</div>`)+`<div style="padding:16px"><button class="btn o" data-a="out">${L("Keluar","Sign out")} (${esc(S.prof.name)})</button></div>`;
+ <div class="otab">${CAT.map(c=>`<button class="${oc===c[0]?"on":""}" data-a="oc" data-v="${c[0]}"><span>${c[2]}${num(c[0])?`<i>${num(c[0])}</i>`:""}</span>${c[1]}</button>`).join("")}</div>`+(cards||`<div class="mt" style="text-align:center;padding:40px 16px">${L("Belum ada pesanan di kategori ini.","No orders in this category.")}</div>`)+`<div style="padding:16px"><button class="btn o" data-a="sandi" style="margin-bottom:10px">🔒 ${L("Ganti kata sandi","Change password")}</button><button class="btn o" data-a="out">${L("Keluar","Sign out")} (${esc(S.prof.name)})</button></div>`;
 }
 async function loadShop(seller){
  const r=await sb.from("profiles").select("store_name,name,house,rating_avg,rating_count").eq("id",seller).maybeSingle();
@@ -509,7 +532,7 @@ function vStore(){
  <h2>${L("Tambah produk / jasa","Add product / service")}</h2><div class="card">
  <input class="f" id="np" placeholder="${L("Nama produk / jasa","Product / service name")}"><input class="f" id="nh" type="number" placeholder="${L("Harga (Rp)","Price (Rp)")}"><input class="f" id="nu" placeholder="${L("Satuan (porsi, kg, jam...)","Unit (portion, kg, hour...)")}">
  <select class="f" id="nk"><option value="produk">${L("Produk","Product")}</option><option value="jasa">${L("Jasa","Service")}</option></select>
- <select class="f" id="nc">${["Makanan","Minuman","Sembako","Kebutuhan Rumah","Lainnya"].map(c=>`<option value="${c}">${C(c)}</option>`).join("")}</select>
+ <select class="f" id="nc">${["Makanan","Minuman","Sembako","Kebutuhan Rumah","Pakaian","Peralatan Dapur","Olahraga","Perkebunan","Gadget","Kecantikan","Lainnya"].map(c=>`<option value="${c}">${C(c)}</option>`).join("")}</select>
  <textarea class="f" id="nd" rows="2" placeholder="${L("Deskripsi (opsional)","Description (optional)")}"></textarea>
  <label class="mt">${L("Foto","Photo")} <input class="f" id="nf" type="file" accept="image/*"></label>
  <button class="btn" data-a="addp">${L("Tambah","Add")}</button></div>
@@ -581,7 +604,7 @@ function sheetHtml(){
   <input class="f" id="eh" type="number" value="${p.price}" placeholder="${L("Harga (Rp)","Price (Rp)")}">
   <input class="f" id="eu" value="${esc(p.unit)}" placeholder="${L("Satuan","Unit")}">
   <select class="f" id="ek"><option value="produk" ${p.kind==="produk"?"selected":""}>${L("Produk","Product")}</option><option value="jasa" ${p.kind==="jasa"?"selected":""}>${L("Jasa","Service")}</option></select>
-  <select class="f" id="ec">${["Makanan","Minuman","Sembako","Kebutuhan Rumah","Lainnya"].map(c=>`<option value="${c}" ${p.category===c?"selected":""}>${C(c)}</option>`).join("")}</select>
+  <select class="f" id="ec">${["Makanan","Minuman","Sembako","Kebutuhan Rumah","Pakaian","Peralatan Dapur","Olahraga","Perkebunan","Gadget","Kecantikan","Lainnya"].map(c=>`<option value="${c}" ${p.category===c?"selected":""}>${C(c)}</option>`).join("")}</select>
   <textarea class="f" id="ed" rows="2" placeholder="${L("Deskripsi (opsional)","Description (optional)")}">${esc(p.description||"")}</textarea>
   <label class="mt">${L("Ganti foto","Change photo")} <input class="f" id="ef" type="file" accept="image/*"></label>
   <button class="btn" data-a="saveedit" data-i="${s.i}">${L("Simpan perubahan","Save changes")}</button>`;
@@ -612,6 +635,7 @@ document.addEventListener("click",async ev=>{
  const t=ev.target.closest("[data-a]");if(!t)return;
  if(t.dataset.a==="close"&&ev.target.closest("[data-stop]")&&!ev.target.closest("button"))return;
  const d=t.dataset,a=d.a;ev.preventDefault();
+  if(a==="sandi"){bukaSandi();return}
   if(a==="resi"){bukaResi(d.i);return}
  try{
  if(a==="lang"){S.lang=d.v;try{localStorage.setItem("lang",d.v)}catch(e){}document.documentElement.lang=d.v;return draw()}
@@ -663,6 +687,7 @@ document.addEventListener("click",async ev=>{
  else if(a==="order"){
   const by={};Object.entries(S.cart).filter(([k])=>S.sel[k]!==false).forEach(([,c])=>(by[c.p.seller]=by[c.p.seller]||[]).push(c));
   if(!Object.keys(by).length)return alert(L("Pilih minimal satu item dulu.","Select at least one item first."));
+  if(Object.values(by).flat().some(c=>c.p.is_sample||(S.pm[c.p.id]||{}).is_sample))return alert(L("Produk contoh tidak bisa dipesan. Hapus centangnya lalu coba lagi.","Sample products cannot be ordered. Uncheck them and try again."));
   let lost=false;
   for(const s in by){const tot=by[s].reduce((x,c)=>x+c.q*c.p.price,0),row={seller:s,mode:S.mode,total:tot},note=(S.cnote[s]||"").trim();
    let r1=await sb.from("orders").insert(note?{...row,note}:row).select().single();
