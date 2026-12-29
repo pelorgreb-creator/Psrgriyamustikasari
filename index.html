@@ -764,21 +764,29 @@ document.addEventListener("click",async ev=>{
  draw();
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-// tombol Kembali HP
+// tombol Kembali HP: entri riwayat hanya dibuat saat pengguna mengetuk,
+// karena browser melewati entri yang dibuat tanpa ketukan
 const popup=()=>$("resi")||$("sandi");
-const bisaKembali=()=>!!(popup()||S.sheet||(S.view==="app"&&S.tab!=="home")||S.view==="auth");
-function pasangKembali(){if(bisaKembali()&&!(history.state&&history.state.pt))history.pushState({pt:1},"")}
-document.addEventListener("click",()=>setTimeout(pasangKembali,400),true);
+const tersaring=()=>S.tab==="home"&&(S.cat!=="Semua"||!!S.q);
+function tingkat(){
+ let n=popup()?1:0;
+ if(S.sheet)n+=1+(S.sheet.t==="d"&&S.trail?S.trail.length:0);
+ if(S.view==="auth")n++;
+ else if(S.view==="app"){if(S.tab!=="home")n+=S.tab==="toko"&&S.back&&S.back!=="home"?2:1;else if(tersaring())n++}
+ return n;
+}
+function pasangKembali(){let d=(history.state&&history.state.d)||0;const n=tingkat();while(d<n)history.pushState({d:++d},"")}
+["click","change"].forEach(t=>document.addEventListener(t,()=>{setTimeout(pasangKembali,30);setTimeout(pasangKembali,900)},true));
 addEventListener("popstate",async()=>{
- if(!bisaKembali())return history.back();
+ if(!tingkat()){if(history.state&&history.state.d)history.back();return}
  if(popup())popup().remove();
  else if(S.sheet){
   if(S.sheet.t==="d"&&S.trail&&S.trail.length)S.sheet={t:"d",i:S.trail.pop()};
   else{S.sheet=null;if(cch){sb.removeChannel(cch);cch=null}if(S.tab==="chat")await loadConvs()}
   draw();
  }else if(S.view==="auth"){S.wantAuth=false;await after()}
- else{S.tab=S.tab==="toko"&&S.back?S.back:"home";S.q="";await tabLoad()}
- pasangKembali();
+ else if(tersaring()){S.cat="Semua";S.q="";S.kx=0;await load(true);draw()}
+ else{S.tab=S.tab==="toko"&&S.back?S.back:"home";S.q="";S.cat="Semua";await tabLoad()}
 });
 rangeSet("bulan");
 drawPasang();
