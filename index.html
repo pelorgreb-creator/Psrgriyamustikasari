@@ -687,7 +687,7 @@ document.addEventListener("click",async ev=>{
  if(a==="tab"){if(d.t==="login"){S.wantAuth=true;S.view="auth";return draw()}S.tab=d.t;S.q="";S.cat="Semua";return tabLoad()}
  if(a==="cat"){if(d.c==="Jasa"){S.tab="jasa";S.cat="Semua"}else{S.tab="home";S.cat=d.c}await load(true);return draw()}
  if(a==="more"){S.page++;await load(false);return draw()}
- if(a==="open"){const sc=document.querySelector(".pdsc");if(sc)sc.scrollTop=0;S.sheet={t:"d",i:+d.i};S.dq=1;S.showRev=false;S.rev=[];draw();const r=await sb.from("reviews").select(S.sess?"rating,comment,bp:profiles!reviews_buyer_fkey(name)":"rating,comment").eq("seller",S.pm[d.i].seller).order("created_at",{ascending:false}).limit(5);S.rev=r.data||[]}
+ if(a==="open"){S.trail=S.sheet&&S.sheet.t==="d"?(S.trail||[]).concat(S.sheet.i):[];const sc=document.querySelector(".pdsc");if(sc)sc.scrollTop=0;S.sheet={t:"d",i:+d.i};S.dq=1;S.showRev=false;S.rev=[];draw();const r=await sb.from("reviews").select(S.sess?"rating,comment,bp:profiles!reviews_buyer_fkey(name)":"rating,comment").eq("seller",S.pm[d.i].seller).order("created_at",{ascending:false}).limit(5);S.rev=r.data||[]}
  else if(a==="bell"){S.sheet={t:"n"};draw();const ids=S.notifs.filter(n=>!n.read).map(n=>n.id);if(ids.length){await sb.from("notifications").update({read:true}).in("id",ids);S.notifs.forEach(n=>n.read=true);S.unread=0}}
  else if(a==="perm"){await enablePush()}
  else if(a==="pg"){
@@ -764,6 +764,22 @@ document.addEventListener("click",async ev=>{
  draw();
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+// tombol Kembali HP
+const popup=()=>$("resi")||$("sandi");
+const bisaKembali=()=>!!(popup()||S.sheet||(S.view==="app"&&S.tab!=="home")||S.view==="auth");
+function pasangKembali(){if(bisaKembali()&&!(history.state&&history.state.pt))history.pushState({pt:1},"")}
+document.addEventListener("click",()=>setTimeout(pasangKembali,400),true);
+addEventListener("popstate",async()=>{
+ if(!bisaKembali())return history.back();
+ if(popup())popup().remove();
+ else if(S.sheet){
+  if(S.sheet.t==="d"&&S.trail&&S.trail.length)S.sheet={t:"d",i:S.trail.pop()};
+  else{S.sheet=null;if(cch){sb.removeChannel(cch);cch=null}if(S.tab==="chat")await loadConvs()}
+  draw();
+ }else if(S.view==="auth"){S.wantAuth=false;await after()}
+ else{S.tab=S.tab==="toko"&&S.back?S.back:"home";S.q="";await tabLoad()}
+ pasangKembali();
+});
 rangeSet("bulan");
 drawPasang();
 boot();
