@@ -345,8 +345,10 @@ async function after(){
  if(!S.sess){S.prof=null;S.view=S.wantAuth?"auth":"app";if(["orders","chat","store","admin"].includes(S.tab))S.tab="home";return tabLoad()}
  S.wantAuth=false;
  const r=await sb.from("profiles").select("id,name,house,store_name,role").eq("id",S.sess.user.id).maybeSingle();
- S.prof=r.data;S.view=r.data?"app":"claim";if(r.data)await initNotif();await tabLoad();await syncCart();
+ S.prof=r.data;S.view=r.data?"app":"claim";if(r.data)await initNotif();daftarApk();await tabLoad();await syncCart();
 }
+// token notifikasi dari APK Android
+function daftarApk(n=0){if(!window.Apk||!Apk.token||!S.sess)return;const t=Apk.token();if(t)sb.rpc("simpan_token",{p_token:t}).then(()=>{});else if(n<10)setTimeout(()=>daftarApk(n+1),1500)}
 async function tabLoad(){
  if(S.view!=="app")return draw();
  if(S.tab==="home"||S.tab==="jasa")await load(true);
@@ -700,7 +702,7 @@ document.addEventListener("click",async ev=>{
  if(a==="guest"){S.wantAuth=false;return after()}
  if(a==="login"){const r=await sb.auth.signInWithPassword({email:v("em"),password:v("pw")});if(err(r.error))return;S.sess=r.data.session;return after()}
  if(a==="signup"){const r=await sb.auth.signUp({email:v("em"),password:v("pw")});if(err(r.error))return;if(!r.data.session)return alert(L("Cek email Anda untuk konfirmasi, lalu masuk.","Check your email to confirm, then sign in."));S.sess=r.data.session;return after()}
- if(a==="out"){await pushCart();await dropPush();await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;resetCart();return after()}
+ if(a==="out"){await pushCart();await dropPush();if(window.Apk&&Apk.token&&Apk.token())await sb.rpc("hapus_token",{p_token:Apk.token()});await sb.auth.signOut();if(ch){sb.removeChannel(ch);ch=null}S.sess=null;S.prof=null;resetCart();return after()}
  if(a==="claim"){if(!v("nm")||!v("nr")||!v("rt")||!v("kd"))return alert(L("Lengkapi nama, nomor rumah, RT, dan kode undangan.","Fill in name, house number, RT and invite code."));const r=await sb.rpc("claim_house",{p_code:v("kd"),p_name:v("nm"),p_wa:v("wa"),p_rumah:v("nr"),p_rt:v("rt")});if(err(r.error))return;return after()}
  if(a==="tab"){if(d.t==="login"){S.wantAuth=true;S.view="auth";return draw()}S.tab=d.t;S.q="";S.cat="Semua";return tabLoad()}
  if(a==="cat"){if(d.c==="Jasa"){S.tab="jasa";S.cat="Semua"}else{S.tab="home";S.cat=d.c}await load(true);return draw()}
